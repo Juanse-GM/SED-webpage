@@ -1,0 +1,186 @@
+/**
+ * auth.css — Estilos para páginas de login, registro y perfil
+ * Mantiene la estética editorial del proyecto SED
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+:root {
+  --cream: #f5f0e8;
+  --aged-paper: #e8dfc8;
+  --manila: #d4c4a0;
+  --ink: #1a1208;
+  --sepia: #8b6914;
+  --rust: #b5451b;
+  --teal: #2d5a52;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: var(--cream);
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 28px,
+    rgba(139,105,20,0.04) 28px, rgba(139,105,20,0.04) 29px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier Prime', monospace;
+  color: var(--ink);
+}
+
+/* ── Auth card ── */
+.auth-card {
+  background: var(--cream);
+  border: 1px solid var(--manila);
+  padding: 52px 60px;
+  width: 460px;
+  max-width: 95vw;
+  box-shadow: 0 20px 60px rgba(26,18,8,0.18);
+  position: relative;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--sepia);
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-logo-text {
+  font-family: 'IM Fell English', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  opacity: 0.7;
+}
+
+.auth-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--ink);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.auth-subtitle {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  opacity: 0.6;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* ── Form elements ── */
+.form-group { margin-bottom: 20px; }
+
+.form-label {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  margin-bottom: 7px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--aged-paper);
+  border: 1px solid var(--manila);
+  border-bottom: 2px solid var(--sepia);
+  padding: 11px 14px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-input:focus {
+  border-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.form-error {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--rust);
+  margin-top: 5px;
+  display: none;
+}
+.form-error.visible { display: block; }
+
+/* ── Buttons ── */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 8px;
+}
+.btn-primary:hover { background: var(--sepia); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Switch link ── */
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--sepia);
+  opacity: 0.75;
+}
+.auth-switch a {
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ── Back link ── */
+.auth-back {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  opacity: 0.5;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.auth-back:hover { opacity: 1; }
+
+/* ── Global message ── */
+.auth-message {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border: 1px solid;
+  display: none;
+}
+.auth-message.error   { color: var(--rust); border-color: var(--rust); background: rgba(181,69,27,0.06); }
+.auth-message.success { color: var(--teal); border-color: var(--teal); background: rgba(45,90,82,0.06); }
+.auth-message.visible { display: block; }

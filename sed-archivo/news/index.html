@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The SED Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+  <style>
+    :root {
+      --white:#ffffff; --off-white:#f8f7f4; --light-gray:#e2e0da;
+      --mid-gray:#b0ada6; --text-dark:#1a1a1a; --text-mid:#4a4a4a;
+      --text-light:#888; --teal:#2d5a52; --rust:#b5451b;
+      --font-display:'DM Serif Display',Georgia,serif;
+      --font-body:'DM Sans',sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--white);color:var(--text-dark);font-family:var(--font-body);font-size:14px;line-height:1.7;}
+
+    .back-link{position:fixed;top:28px;left:32px;z-index:200;opacity:.45;transition:opacity .2s;text-decoration:none;color:var(--text-dark);}
+    .back-link:hover{opacity:1;}
+    .back-link svg{width:22px;height:22px;}
+
+    /* Auth bar */
+    .news-auth{position:fixed;top:18px;right:28px;z-index:200;display:flex;align-items:center;gap:10px;}
+    .btn-sm{font-family:var(--font-body);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border:1px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer;transition:all .2s;}
+    .btn-sm:hover,.btn-sm.primary{background:var(--teal);color:white;}
+    .btn-sm.danger{border-color:var(--rust);color:var(--rust);}
+    .btn-sm.danger:hover{background:var(--rust);color:white;}
+    .user-chip{font-size:11px;color:var(--text-light);letter-spacing:.05em;}
+    .role-chip{display:inline-block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;border:1px solid;margin-left:6px;vertical-align:middle;}
+    .role-chip.admin{color:var(--rust);border-color:var(--rust);}
+    .role-chip.user{color:#888;border-color:#ccc;}
+
+    .page{max-width:960px;margin:0 auto;padding:72px 48px 140px;}
+
+    /* Masthead */
+    .masthead{display:grid;grid-template-columns:auto 1fr;gap:0 32px;align-items:end;margin-bottom:6px;}
+    .masthead-title{font-family:var(--font-display);font-size:clamp(64px,12vw,130px);line-height:.88;color:var(--mid-gray);letter-spacing:-2px;user-select:none;}
+    .masthead-right{padding-bottom:12px;}
+    .masthead-sub{font-family:var(--font-body);font-weight:600;font-size:clamp(16px,2.5vw,22px);color:var(--text-dark);line-height:1.2;margin-bottom:8px;}
+    .tagline{font-size:12px;color:var(--text-mid);line-height:1.5;max-width:480px;}
+    hr.rule{border:none;border-top:1px solid var(--light-gray);margin:18px 0 32px;}
+    hr.rule.thick{border-top:1.5px solid var(--text-dark);margin:10px 0 24px;}
+
+    /* Editor bar */
+    .editor-bar{display:none;align-items:center;justify-content:space-between;padding:10px 16px;background:#f0f7f5;border:1px solid #c8ddd9;margin-bottom:28px;}
+    .editor-bar.visible{display:flex;}
+    .editor-bar span{font-size:12px;color:var(--teal);}
+    .btn-create{font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 18px;background:var(--teal);color:white;border:none;cursor:pointer;text-decoration:none;display:inline-block;}
+    .btn-create:hover{opacity:.85;}
+
+    /* Article list */
+    .articles-list{display:flex;flex-direction:column;gap:28px;}
+    .article-card{border-bottom:1px solid var(--light-gray);padding-bottom:28px;cursor:pointer;}
+    .article-card:last-child{border-bottom:none;}
+    .article-card-inner{display:flex;gap:20px;align-items:flex-start;}
+    .article-card-text{flex:1;}
+    .article-card h2{font-family:var(--font-body);font-weight:700;font-size:18px;margin-bottom:6px;transition:color .2s;}
+    .article-card:hover h2{color:var(--teal);}
+    .article-card-meta{font-size:11px;color:var(--text-light);margin-bottom:10px;}
+    .article-card p{font-size:13px;color:var(--text-mid);line-height:1.65;}
+    .article-thumb{width:88px;height:72px;object-fit:cover;flex-shrink:0;opacity:.9;}
+    .draft-badge{display:inline-block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border:1px solid #ccc;color:#888;margin-left:8px;vertical-align:middle;}
+
+    /* Article view */
+    #article-view{display:none;}
+    .article-view-header{margin-bottom:28px;}
+    .article-view-title{font-family:var(--font-display);font-size:clamp(28px,5vw,48px);line-height:1.1;margin-bottom:10px;}
+    .article-view-meta{font-size:12px;color:var(--text-light);margin-bottom:20px;}
+    .article-cover{width:100%;max-height:420px;object-fit:cover;margin-bottom:28px;}
+    .article-body{font-size:14px;line-height:1.75;color:var(--text-dark);}
+    .article-body h1,.article-body h2,.article-body h3{margin:24px 0 12px;font-family:var(--font-display);}
+    .article-body p{margin-bottom:14px;}
+    .article-body a{color:var(--teal);}
+    .article-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:28px;}
+    .article-images img{width:100%;aspect-ratio:4/3;object-fit:cover;cursor:pointer;transition:opacity .2s;}
+    .article-images img:hover{opacity:.85;}
+    .article-actions{margin-bottom:16px;display:flex;gap:8px;}
+
+    /* Comments */
+    .comments-section{margin-top:48px;padding-top:24px;border-top:1px solid var(--light-gray);}
+    .comments-title{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-light);margin-bottom:20px;}
+    .comment-form{display:flex;gap:12px;margin-bottom:28px;align-items:flex-start;}
+    .comment-form textarea{flex:1;border:none;border-bottom:1px solid var(--light-gray);background:none;font-family:var(--font-body);font-size:13px;padding:6px 0;resize:none;outline:none;transition:border-color .2s;}
+    .comment-form textarea:focus{border-bottom-color:var(--text-dark);}
+    .btn-comment{padding:8px 16px;background:var(--text-dark);color:white;border:none;font-family:var(--font-body);font-size:11px;cursor:pointer;transition:background .2s;white-space:nowrap;}
+    .btn-comment:hover{background:var(--teal);}
+    .comment-item{padding:14px 0;border-bottom:1px solid var(--light-gray);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+    .comment-item:last-child{border-bottom:none;}
+    .comment-author{font-weight:600;font-size:12px;margin-bottom:4px;}
+    .comment-text{font-size:13px;color:var(--text-mid);line-height:1.6;}
+    .comment-date{font-size:10px;color:var(--text-light);margin-top:4px;}
+    .comment-actions{display:flex;gap:6px;flex-shrink:0;}
+    .btn-tiny{font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid;cursor:pointer;background:none;transition:all .2s;}
+    .btn-tiny.edit{border-color:var(--teal);color:var(--teal);}
+    .btn-tiny.del{border-color:var(--rust);color:var(--rust);}
+    .btn-tiny:hover{opacity:.7;}
+    .login-prompt{font-size:12px;color:var(--text-light);}
+    .login-prompt button{background:none;border:none;color:var(--teal);cursor:pointer;font-size:12px;font-family:var(--font-body);text-decoration:underline;padding:0;}
+
+    /* Bottom nav */
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--light-gray);display:flex;align-items:center;justify-content:center;gap:0;padding:16px 24px;z-index:100;}
+    .nav-arrow{background:none;border:none;cursor:pointer;padding:8px 16px;opacity:.4;transition:opacity .2s;}
+    .nav-arrow:hover{opacity:1;}
+    .nav-items{display:flex;overflow:hidden;}
+    .nav-item{font-family:var(--font-body);font-size:12px;color:var(--text-mid);padding:6px 18px;cursor:pointer;white-space:nowrap;position:relative;transition:color .2s;}
+    .nav-item:hover{color:var(--text-dark);}
+    .nav-item.active{color:var(--text-dark);font-weight:500;}
+    .nav-item.active::before{content:'';position:absolute;inset:0 -4px;border:1.5px solid var(--text-dark);border-radius:50px;pointer-events:none;}
+
+    /* Toast */
+    .toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--text-dark);color:white;font-size:11px;padding:9px 20px;opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    .toast.err{background:var(--rust);}
+
+    /* ── Auth Modals ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .25s;}
+    .modal-overlay.active{opacity:1;pointer-events:all;}
+    .modal-box{background:white;padding:44px 48px;width:420px;max-width:95vw;position:relative;transform:translateY(16px);transition:transform .25s;box-shadow:0 24px 60px rgba(0,0,0,.18);}
+    .modal-overlay.active .modal-box{transform:translateY(0);}
+    .modal-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-light);line-height:1;}
+    .modal-close:hover{color:var(--text-dark);}
+    .modal-title{font-family:var(--font-display);font-size:26px;margin-bottom:4px;}
+    .modal-subtitle{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);margin-bottom:28px;}
+    .mf-group{margin-bottom:18px;}
+    .mf-label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mid);margin-bottom:6px;}
+    .mf-input{width:100%;border:none;border-bottom:1.5px solid var(--light-gray);padding:9px 0;font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .2s;background:none;}
+    .mf-input:focus{border-bottom-color:var(--text-dark);}
+    .mf-error{font-size:11px;color:var(--rust);margin-top:6px;display:none;}
+    .mf-error.visible{display:block;}
+    .btn-modal-submit{width:100%;padding:13px;background:var(--text-dark);color:white;border:none;font-family:var(--font-body);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:8px;transition:background .2s;}
+    .btn-modal-submit:hover{background:var(--teal);}
+    .modal-switch{text-align:center;margin-top:16px;font-size:11px;color:var(--text-light);}
+    .modal-switch a{color:var(--text-dark);cursor:pointer;text-decoration:underline;}
+
+    @media(max-width:700px){.masthead{grid-template-columns:1fr;}.page{padding:60px 20px 100px;}.news-auth{top:12px;right:14px;}.modal-box{padding:32px 24px;}}
+  </style>
+</head>
+<body>
+
+  <a class="back-link" href="../index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>
+    </svg>
+  </a>
+
+  <!-- Auth bar -->
+  <div class="news-auth" id="news-auth">
+    <span class="user-chip" id="user-chip"></span>
+    <button class="btn-sm" id="btn-login">Entrar</button>
+    <button class="btn-sm primary" id="btn-register">Registrarse</button>
+    <button class="btn-sm danger" id="btn-logout" style="display:none">Salir</button>
+  </div>
+
+  <div class="page">
+
+    <div class="masthead">
+      <div class="masthead-title">THE SED<br/>DAILY</div>
+      <div class="masthead-right">
+        <div class="masthead-sub" id="page-subtitle">Últimas ediciones</div>
+        <div class="tagline">Daily feed on the events that unfold. The SED collective is committed to giving voice to reflections, doubts, and questions.</div>
+      </div>
+    </div>
+    <hr class="rule thick" />
+
+    <!-- Editor bar (solo admin) -->
+    <div class="editor-bar" id="editor-bar">
+      <span>Tienes permisos de edición.</span>
+      <a class="btn-create" href="editor.html">+ Nuevo artículo</a>
+    </div>
+
+    <!-- Articles list view -->
+    <div id="list-view">
+      <div class="articles-list" id="articles-list">
+        <p style="opacity:.4;font-size:12px;">Cargando artículos...</p>
+      </div>
+    </div>
+
+    <!-- Single article view -->
+    <div id="article-view">
+      <button onclick="showList()" style="background:none;border:none;cursor:pointer;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:24px;padding:0;">← Todas las ediciones</button>
+      <div class="article-view-header">
+        <h1 class="article-view-title" id="av-title"></h1>
+        <div class="article-view-meta" id="av-meta"></div>
+        <div class="article-actions" id="av-actions"></div>
+      </div>
+      <img class="article-cover" id="av-cover" src="" alt="" style="display:none" />
+      <div class="article-body ql-editor" id="av-body"></div>
+      <div class="article-images" id="av-images"></div>
+      <div class="comments-section" id="comments-section"></div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-arrow" onclick="navigate(-1)">
+      <svg width="40" height="12" viewBox="0 0 40 12" fill="none"><line x1="38" y1="6" x2="2" y2="6" stroke="currentColor" stroke-width="1.5"/><polyline points="10,1 2,6 10,11" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+    <div class="nav-items" id="nav-items">
+      <span class="nav-item active">Todas las ediciones</span>
+    </div>
+    <button class="nav-arrow" onclick="navigate(1)">
+      <svg width="40" height="12" viewBox="0 0 40 12" fill="none"><line x1="2" y1="6" x2="38" y2="6" stroke="currentColor" stroke-width="1.5"/><polyline points="30,1 38,6 30,11" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal — Login -->
+  <div class="modal-overlay" id="modal-login" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar">×</button>
+      <h2 class="modal-title">Acceso al Archivo</h2>
+      <p class="modal-subtitle">Credenciales requeridas</p>
+      <form id="form-login" novalidate>
+        <div class="mf-group">
+          <label class="mf-label" for="login-email">Email</label>
+          <input class="mf-input" type="email" id="login-email" autocomplete="email" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div class="mf-group">
+          <label class="mf-label" for="login-password">Contraseña</label>
+          <input class="mf-input" type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <div class="mf-error" id="login-error"></div>
+        <button class="btn-modal-submit" type="submit">Entrar</button>
+      </form>
+      <p class="modal-switch">¿Primera vez? <a id="switch-to-register">Identificarse</a></p>
+    </div>
+  </div>
+
+  <!-- Modal — Register -->
+  <div class="modal-overlay" id="modal-register" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar">×</button>
+      <h2 class="modal-title">Identificarse</h2>
+      <p class="modal-subtitle">¿Cómo te llamas?</p>
+      <form id="form-register" novalidate>
+        <div class="mf-group">
+          <label class="mf-label" for="reg-name">Nombre</label>
+          <input class="mf-input" type="text" id="reg-name" autocomplete="name" placeholder="Tu nombre" required />
+        </div>
+        <div class="mf-error" id="reg-error"></div>
+        <button class="btn-modal-submit" type="submit">Entrar al archivo</button>
+      </form>
+      <p class="modal-switch">¿Ya tienes cuenta? <a id="switch-to-login">Iniciar sesión</a></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { onAuthChange, loginUser, registerUser, logoutUser } from '../js/auth.js';
+    import { isAdmin }                                            from '../js/permissions.js';
+    import { getArticles, deleteArticle }                        from '../js/newspaper.js';
+    import { getComments, addComment, editComment, deleteComment } from '../js/comments.js';
+
+    let currentUser    = null;
+    let articles       = [];
+    let currentArticle = null;
+
+    // ── Modals ────────────────────────────────────────────────
+    const modalLogin = document.getElementById('modal-login');
+    const modalReg   = document.getElementById('modal-register');
+
+    function openModal(m) {
+      m.querySelectorAll('.mf-error').forEach(e => { e.textContent=''; e.classList.remove('visible'); });
+      m.classList.add('active');
+    }
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+    function showFormError(el, msg) { el.textContent = msg; el.classList.add('visible'); }
+
+    document.getElementById('btn-login').addEventListener('click', () => openModal(modalLogin));
+    document.getElementById('btn-register').addEventListener('click', () => openModal(modalReg));
+    document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', closeModals));
+    document.getElementById('switch-to-register').addEventListener('click', () => { closeModals(); openModal(modalReg); });
+    document.getElementById('switch-to-login').addEventListener('click', () => { closeModals(); openModal(modalLogin); });
+    [modalLogin, modalReg].forEach(m => m.addEventListener('click', e => { if (e.target===m) closeModals(); }));
+
+    document.getElementById('form-login').addEventListener('submit', e => {
+      e.preventDefault();
+      const email    = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try { loginUser(email, password); closeModals(); e.target.reset(); }
+      catch (err) { showFormError(document.getElementById('login-error'), err.message); }
+    });
+
+    document.getElementById('form-register').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      try { registerUser(name); closeModals(); e.target.reset(); }
+      catch (err) { showFormError(document.getElementById('reg-error'), err.message); }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => logoutUser());
+
+    // ── Auth UI ───────────────────────────────────────────────
+    onAuthChange((profile) => {
+      currentUser = profile;
+      const chip   = document.getElementById('user-chip');
+      const btnL   = document.getElementById('btn-login');
+      const btnR   = document.getElementById('btn-register');
+      const btnOut = document.getElementById('btn-logout');
+      const edBar  = document.getElementById('editor-bar');
+
+      if (profile) {
+        const roleLabel = {admin:'Admin',user:'Lector'}[profile.role] || profile.role;
+        chip.innerHTML = `${profile.name} <span class="role-chip ${profile.role}">${roleLabel}</span>`;
+        btnL.style.display   = 'none';
+        btnR.style.display   = 'none';
+        btnOut.style.display = 'inline-block';
+        if (isAdmin()) edBar.classList.add('visible');
+        if (currentArticle) renderArticleActions(currentArticle);
+        if (currentArticle) renderComments(currentArticle.id);
+      } else {
+        chip.innerHTML = '';
+        btnL.style.display   = 'inline-block';
+        btnR.style.display   = 'inline-block';
+        btnOut.style.display = 'none';
+        edBar.classList.remove('visible');
+      }
+
+      loadArticles();
+    });
+
+    // ── Load articles ─────────────────────────────────────────
+    function loadArticles() {
+      const el = document.getElementById('articles-list');
+      try {
+        articles = getArticles();
+        if (!articles.length) {
+          el.innerHTML = '<p style="opacity:.4;font-size:13px;font-style:italic;">Aún no hay artículos publicados.</p>';
+          updateNav([]);
+          return;
+        }
+        el.innerHTML = articles.map(a => {
+          const thumb = a.images?.[0]
+            ? `<img class="article-thumb" src="${a.images[0]}" alt="${a.title}" />`
+            : '';
+          return `
+            <div class="article-card" onclick="openArticle('${a.id}')">
+              <div class="article-card-inner">
+                <div class="article-card-text">
+                  <h2>${a.title}${!a.published ? '<span class="draft-badge">Borrador</span>' : ''}</h2>
+                  <div class="article-card-meta">${a.authorName} · ${formatDate(a.createdAt)}</div>
+                  <p>${a.summary}</p>
+                </div>
+                ${thumb}
+              </div>
+            </div>`;
+        }).join('');
+        updateNav(articles);
+      } catch (err) {
+        el.innerHTML = `<p style="color:#b5451b;font-size:13px;">${err.message}</p>`;
+      }
+    }
+
+    function updateNav(arts) {
+      const nav = document.getElementById('nav-items');
+      if (!arts.length) {
+        nav.innerHTML = '<span class="nav-item active">Todas las ediciones</span>';
+        return;
+      }
+      nav.innerHTML = arts.map((a, i) =>
+        `<span class="nav-item${i===0?' active':''}" onclick="openArticle('${a.id}')">${a.title}</span>`
+      ).join('');
+    }
+
+    window.openArticle = function(id) {
+      currentArticle = articles.find(a => a.id === id) || null;
+      if (!currentArticle) return;
+
+      document.getElementById('list-view').style.display    = 'none';
+      document.getElementById('article-view').style.display = 'block';
+      document.getElementById('page-subtitle').textContent  = currentArticle.title;
+
+      document.getElementById('av-title').textContent = currentArticle.title;
+      document.getElementById('av-meta').textContent  =
+        `${currentArticle.authorName} · ${formatDate(currentArticle.createdAt)}`;
+      document.getElementById('av-body').innerHTML = currentArticle.content || '';
+
+      // Cover image (first image)
+      const cover = document.getElementById('av-cover');
+      if (currentArticle.images?.[0]) {
+        cover.src   = currentArticle.images[0];
+        cover.alt   = currentArticle.title;
+        cover.style.display = 'block';
+      } else {
+        cover.style.display = 'none';
+      }
+
+      // Rest of images gallery
+      const gallery = document.getElementById('av-images');
+      const rest = (currentArticle.images || []).slice(1);
+      gallery.innerHTML = rest.map(src =>
+        `<img src="${src}" alt="" onclick="window.open('${src}')" />`
+      ).join('');
+
+      renderArticleActions(currentArticle);
+      renderComments(currentArticle.id);
+    };
+
+    window.showList = function() {
+      currentArticle = null;
+      document.getElementById('list-view').style.display    = 'block';
+      document.getElementById('article-view').style.display = 'none';
+      document.getElementById('page-subtitle').textContent  = 'Últimas ediciones';
+    };
+
+    function renderArticleActions(article) {
+      const el = document.getElementById('av-actions');
+      if (!isAdmin()) { el.innerHTML = ''; return; }
+      el.innerHTML = `
+        <a class="btn-sm" href="editor.html?id=${article.id}" style="font-size:10px;padding:5px 12px;">Editar</a>
+        <button class="btn-sm danger" onclick="handleDelete('${article.id}')" style="font-size:10px;padding:5px 12px;">Eliminar</button>
+      `;
+    }
+
+    window.handleDelete = function(id) {
+      if (!confirm('¿Eliminar este artículo?')) return;
+      try {
+        deleteArticle(id);
+        toast('Artículo eliminado');
+        showList();
+        loadArticles();
+      } catch (err) { toast(err.message, true); }
+    };
+
+    // ── Comments ──────────────────────────────────────────────
+    function renderComments(articleId) {
+      const el       = document.getElementById('comments-section');
+      const comments = getComments(articleId);
+
+      const commentForm = currentUser
+        ? `<div class="comment-form">
+             <textarea id="comment-input" rows="2" placeholder="Escribe un comentario..."></textarea>
+             <button class="btn-comment" onclick="submitComment('${articleId}')">Publicar</button>
+           </div>`
+        : `<p class="login-prompt">
+             <button onclick="document.getElementById('btn-register').click()">Identifícate</button>
+             para comentar.
+           </p>`;
+
+      const commentItems = comments.map(c => {
+        const canDel  = currentUser && (currentUser.name === c.userUid || isAdmin());
+        const canEdit = currentUser && currentUser.name === c.userUid;
+        return `
+          <div class="comment-item" id="comment-${c.id}">
+            <div>
+              <div class="comment-author">${c.userName}</div>
+              <div class="comment-text" id="ctxt-${c.id}">${c.content}</div>
+              <div class="comment-date">${formatDate(c.createdAt)}</div>
+            </div>
+            <div class="comment-actions">
+              ${canEdit ? `<button class="btn-tiny edit" onclick="editCommentUI('${c.id}','${articleId}')">Editar</button>` : ''}
+              ${canDel  ? `<button class="btn-tiny del"  onclick="removeComment('${c.id}','${articleId}')">Borrar</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="comments-title">Comentarios (${comments.length})</div>
+        ${commentForm}
+        ${commentItems || '<p style="font-size:12px;opacity:.4;font-style:italic;">Sin comentarios todavía.</p>'}
+      `;
+    }
+
+    window.submitComment = function(articleId) {
+      const input   = document.getElementById('comment-input');
+      const content = input?.value?.trim();
+      if (!content) return;
+      try {
+        addComment(articleId, content);
+        input.value = '';
+        renderComments(articleId);
+      } catch (err) { toast(err.message, true); }
+    };
+
+    window.removeComment = function(commentId, articleId) {
+      if (!confirm('¿Eliminar este comentario?')) return;
+      try { deleteComment(commentId); renderComments(articleId); }
+      catch (err) { toast(err.message, true); }
+    };
+
+    window.editCommentUI = function(commentId, articleId) {
+      const textEl  = document.getElementById(`ctxt-${commentId}`);
+      const current = textEl.textContent;
+      textEl.innerHTML = `
+        <textarea style="width:100%;border:1px solid #ddd;padding:6px;font-family:inherit;font-size:13px;" id="edit-${commentId}">${current}</textarea>
+        <div style="margin-top:6px;display:flex;gap:8px;">
+          <button class="btn-tiny edit" onclick="saveCommentEdit('${commentId}','${articleId}')">Guardar</button>
+          <button class="btn-tiny" onclick="renderCommentsGlobal('${articleId}')">Cancelar</button>
+        </div>`;
+    };
+
+    window.renderCommentsGlobal = function(articleId) { renderComments(articleId); };
+
+    window.saveCommentEdit = function(commentId, articleId) {
+      const val = document.getElementById(`edit-${commentId}`)?.value?.trim();
+      if (!val) return;
+      try { editComment(commentId, val); renderComments(articleId); }
+      catch (err) { toast(err.message, true); }
+    };
+
+    // ── Nav ───────────────────────────────────────────────────
+    let navIdx = 0;
+    window.navigate = function(dir) {
+      const items = document.querySelectorAll('.nav-item');
+      items[navIdx]?.classList.remove('active');
+      navIdx = (navIdx + dir + items.length) % items.length;
+      items[navIdx]?.classList.add('active');
+    };
+
+    // ── Helpers ───────────────────────────────────────────────
+    function formatDate(ts) {
+      if (!ts) return '—';
+      return new Date(ts).toLocaleDateString('es-ES', {year:'numeric',month:'long',day:'numeric'});
+    }
+
+    function toast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className   = `toast${isErr?' err':''} show`;
+      setTimeout(() => { t.className = 'toast'; }, 2800);
+    }
+  </script>
+
+</body>
+</html>

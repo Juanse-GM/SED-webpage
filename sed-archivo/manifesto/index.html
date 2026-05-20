@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manifesto — SED Collective</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Variables ── */
+    :root {
+      --white: #ffffff;
+      --off-white: #f7f6f3;
+      --light-gray: #e8e6e0;
+      --text-dark: #1a1a1a;
+      --text-mid: #4a4a4a;
+      --text-light: #8a8a8a;
+      --accent-teal: #2d5a52;
+      --accent-warm: #c8b89a;
+      --highlight-yellow: rgba(255, 230, 100, 0.55);
+      --highlight-green: rgba(180, 220, 180, 0.5);
+      --highlight-blue: rgba(180, 210, 240, 0.5);
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--text-dark);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── Back link ── */
+    .back-link {
+      position: fixed;
+      top: 28px;
+      left: 32px;
+      z-index: 100;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+      text-decoration: none;
+    }
+    .back-link:hover { opacity: 1; }
+    .back-link svg { width: 22px; height: 22px; }
+
+    /* ── Logo ── */
+    .logo {
+      position: fixed;
+      top: 20px;
+      right: 28px;
+      z-index: 100;
+    }
+    .logo svg { width: 48px; height: 32px; }
+
+    /* ── Page layout ── */
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 80px 48px 120px;
+    }
+
+    /* ── Giant background letters ── */
+    .giant-letters {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .giant-letter {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: clamp(100px, 18vw, 180px);
+      color: rgba(244, 205, 11, 0.5);
+      line-height: 1;
+      user-select: none;
+      white-space: nowrap;
+      width: max-content;
+      max-width: none;
+    }
+
+    .gl-social  { top:   0px;  left: -20px;  }
+    .gl-eco  { top: 160px;  left:  60px;  }
+    .gl-logical  { top: 320px;  left: 140px;  }
+    .gl-ma { top: 480px;  left: 220px;  }
+    .gl-ni { top: 640px;  left: 300px;  }
+    .gl-festo  { top: 800px;  left: 380px;  }
+
+    /* ── Content columns ── */
+    .content-wrap {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0 32px;
+      padding-top: 60px;
+    }
+
+    .col-left {
+      padding-left: 80px; /* offset for giant letters */
+    }
+
+    /* ── Section blocks ── */
+    .section-block {
+      margin-bottom: 48px;
+    }
+
+    .section-block h2 {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .section-block p {
+      font-size: 13px;
+      color: var(--text-dark);
+      line-height: 1.7;
+      text-align: justify;
+    }
+
+    /* ── Highlighted text ── */
+    .hl-y  { background: var(--highlight-yellow); padding: 0 2px; }
+    .hl-g  { background: var(--highlight-green);  padding: 0 2px; }
+    .hl-b  { background: var(--highlight-blue);   padding: 0 2px; }
+
+    /* ── Social / big heading ── */
+    .hero-word {
+      font-family: var(--font-display);
+      font-size: clamp(72px, 14vw, 160px);
+      color: rgba(200, 184, 154, 0.35);
+      line-height: 0.9;
+      letter-spacing: -2px;
+      position: absolute;
+      top: -20px;
+      left: -10px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ── Middle column: question headers ── */
+    .question-head {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Right column ── */
+    .right-col p {
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: justify;
+      margin-bottom: 20px;
+      color: var(--text-dark);
+    }
+
+    /* ── Horizontal rule ── */
+    hr.thin {
+      border: none;
+      border-top: 1px solid var(--light-gray);
+      margin: 32px 0;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 800px) {
+      .content-wrap {
+        grid-template-columns: 1fr;
+        padding-top: 40px;
+      }
+      .col-left { padding-left: 40px; }
+      .page { padding: 60px 24px 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back arrow -->
+  <a class="back-link" href="../index.html" title="Volver al archivo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>
+    </svg>
+  </a>
+
+  <!-- Logo top right -->
+  <div class="logo">
+    <svg viewBox="0 0 80 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- SED logo approximation -->
+      <circle cx="12" cy="12" r="6" fill="#2d5a52"/>
+      <circle cx="12" cy="28" r="6" fill="#2d5a52" opacity="0.6"/>
+      <rect x="26" y="6" width="28" height="6" rx="1" fill="#2d5a52"/>
+      <rect x="26" y="19" width="20" height="5" rx="1" fill="#2d5a52" opacity="0.7"/>
+      <rect x="26" y="31" width="28" height="6" rx="1" fill="#2d5a52"/>
+    </svg>
+  </div>
+
+  <!-- Giant background letters spelling MANIFESTO -->
+  <div class="giant-letters" aria-hidden="true">
+    <div class="giant-letter gl-social">SOCIAL</div>
+    <div class="giant-letter gl-eco">ECO</div>
+    <div class="giant-letter gl-logical">LOGICAL</div>
+    <div class="giant-letter gl-ma">MA</div>
+    <div class="giant-letter gl-ni">NI</div>
+    <div class="giant-letter gl-festo">FESTO</div>
+  </div>
+
+  <div class="page">
+    <div class="content-wrap">
+
+      <!-- ── LEFT COLUMN ── -->
+      <div class="col-left">
+
+        <div class="section-block">
+          <h2>What is the purpose of this website?</h2>
+          <p>
+            This site is a place for us to 
+            share our work, our travels, our ideas,
+            and our progress towards the development 
+            of socially ecological design. <br/><br/>
+            We have designed it to strike a balance 
+            between showing the progress we make as a 
+            group and as individuals, the final polished 
+            products and the mistakes and failures along 
+            the way, and the course and our lives outside 
+            of it.<br/><br/>
+            We’re happy you’re here.
+
+          </p>
+        </div>
+
+        <div class="section-block">
+          <h2>What is the studio?</h2>
+          <p>
+            SED Collective is the sum of the
+            fellow class of IED's Social
+            Ecological Design Master
+            program.<br/><br/>
+            We are a group of designers
+            from a variety of disciplines and
+            professional backgrounds
+            focused on using design to
+            address big problems and
+            center the human and more than
+            human in our work.<br/><br/>
+            We bring together skillsets in
+            graphic design, interactive 
+            engineering, product design,
+            web design, art, marketing,
+            finance, philosophy, history,
+            making, and criticism to explore
+            the ways in which design can be
+            more socially and ecologically
+            good and solve problems rather
+            than contribute to them.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- ── MIDDLE COLUMN ── -->
+      <div class="col-mid">
+
+        <div class="section-block">
+          <p class="question-head">What is social ecological design?</p>
+          <p>
+            This question does not have an
+            easy answer. In fact, our
+            mentors also struggled to come
+            up with a name for the course.
+            Even at its most basic, social
+            ecological design has multiple
+            meanings.<br/><br/>
+            Social design has a history of
+            usage meaning design for social
+            good or design that is pro-social
+            . Ecological design
+            conveys practical solutions that
+            employ or serve our
+            environment to solve design
+            problems.<br/><br/>
+            Both have historical
+            associations and roots with the
+            social movements and unrest of
+            the 1960s and 1970s when
+            environmental consciousness
+            was born and design was
+            examined critically by figures
+            like Victor Papanek and
+            Buckminster Fuller.<br/><br/>
+            Social ecological design can
+            also mean design that arises
+            from the ideas of Murray
+            Bookchin and "social ecology"
+            which ties the two together and
+            advocates for a restructuring of
+            hierarchies for a social order
+            that is more in tune with the
+            environment.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT COLUMN ── -->
+      <div class="right-col">
+
+        <p>
+          This would lead to design that
+          is anti-hierarchical and
+          decentralized or that aids and
+          facilitates the organization of
+          society in ways that
+          decentralize power.<br/><br/>
+          While we are still developing
+          the meaning of social ecological
+          design, we do know that it has
+          some core principles.<br/><br/>
+          The culture of design we are
+          exploring does no harm. It
+          works with nature and the
+          more-than-human as a peer
+          rather than a resource to be
+          exploited. It leverages the
+          power of human relationships. It
+          utilizes new technologies but is
+          critical of technological
+          optimism.<br/><br/>
+          It looks at the big picture. It
+          creates objects that are
+          designed for their entire
+          lifecycle rather than just their
+          first use.<br/><br/>
+          It listens and it learns. It creates
+          systems that confront terminal
+          practices at their roots.<br/><br/>
+          At its core, social ecological
+          design is both critical and
+          generative and it is this balance
+          that makes it suitable for the
+          complex problems that we face
+          today.
+        </p>
+
+      </div>
+
+    </div><!-- /.content-wrap -->
+  </div><!-- /.page -->
+
+</body>
+</html>

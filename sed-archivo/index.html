@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SED — Archivo Central</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       AUTH AREA
+  ═══════════════════════════════════════════ -->
+  <div class="auth-area">
+    <span id="user-status"></span>
+    <button class="btn-auth" id="btn-login">Entrar</button>
+    <button class="btn-auth primary" id="btn-register">Registrarse</button>
+    <button class="btn-auth" id="btn-logout" style="display:none">Salir</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN SCENE
+  ═══════════════════════════════════════════ -->
+  <main class="scene">
+
+    <!-- FOLDER CONTAINER -->
+    <div id="folder-container">
+
+      <!-- Imagen de la carpeta (cerrada por defecto) -->
+      <!-- Reemplaza src con la ruta real de tus imágenes -->
+      <img
+        id="folder"
+        src="assets/CarpetaCerrada.png"
+        alt="Carpeta de archivo"
+        onerror="this.style.display='none'; document.getElementById('folder-placeholder').style.display='flex';"
+      />
+
+      <!-- Placeholder SVG (visible si no hay imagen) -->
+      <div id="folder-placeholder" style="
+        display: none;
+        position: absolute;
+        inset: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #d4c4a0;
+        border: 2px solid #8b6914;
+        border-radius: 2px;
+        gap: 12px;
+      ">
+        <svg width="120" height="90" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Carpeta base -->
+          <rect x="2" y="20" width="116" height="68" rx="2" fill="#c8a96e" stroke="#8b6914" stroke-width="1.5"/>
+          <!-- Tab de carpeta -->
+          <path d="M2 20 L2 12 Q2 10 4 10 L38 10 Q44 10 46 16 L50 20Z" fill="#b8994e" stroke="#8b6914" stroke-width="1.5"/>
+          <!-- Líneas de archivo -->
+          <line x1="20" y1="44" x2="100" y2="44" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="20" y1="56" x2="100" y2="56" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="20" y1="68" x2="100" y2="68" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+          <!-- Etiqueta -->
+          <rect x="30" y="30" width="60" height="8" rx="1" fill="#f5f0e8" opacity="0.7"/>
+          <text x="60" y="37" text-anchor="middle" font-family="Courier Prime, monospace" font-size="5" fill="#8b6914">ARCHIVO · SED</text>
+        </svg>
+        <div style="font-family: 'Courier Prime', monospace; font-size: 11px; letter-spacing: 0.15em; color: #8b6914; text-transform: uppercase; opacity: 0.7;">
+          Haz click para abrir
+        </div>
+      </div>
+
+      <!-- ASSETS CONTAINER (visible al abrir carpeta) -->
+      <div id="assets-container">
+
+        <!-- ── Periódico → /news ── -->
+        <div class="asset-item asset--newspaper"
+             data-asset="newspaper"
+             data-label="SED Daily">
+          <img
+            src="assets/PeriodicoCerrado.png"
+            alt="Periódico SED Daily"
+            onerror="this.parentElement.innerHTML = createAssetPlaceholder('📰', 'SED Daily');"
+          />
+          <!-- Placeholder inline -->
+          <div class="asset-placeholder" style="
+            width:90px; height:115px; display:none;
+            border-left: 4px solid #1a1208;
+          ">
+            <span style="font-size:28px">📰</span>
+            <span>SED Daily</span>
+          </div>
+        </div>
+
+        <!-- ── Polaroid → /gallery ── -->
+        <div class="asset-item asset--polaroid"
+             data-asset="polaroid"
+             data-label="Galería">
+          <img
+            src="assets/FotosPolaroid.png"
+            alt="Fotos Polaroid"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="asset-placeholder" style="width:80px; height:92px; display:none; background:#f5f0e8; border:3px solid white; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+            <span style="font-size:24px">📸</span>
+            <span>Galería</span>
+          </div>
+        </div>
+
+        <!-- ── Mapa → /manifesto ── -->
+        <div class="asset-item asset--mapa"
+             data-asset="mapa"
+             data-label="Manifiesto">
+          <img
+            src="assets/MapaMundo.png"
+            alt="Mapa del mundo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="asset-placeholder" style="width:95px; height:80px; display:none; border-radius:2px;">
+            <span style="font-size:24px">🗺</span>
+            <span>Manifiesto</span>
+          </div>
+        </div>
+
+        <!-- ── Sobre → /about ── -->
+        <div class="asset-item asset--sobre"
+             data-asset="sobre"
+             data-label="About">
+          <img
+            src="assets/Sobre.png"
+            alt="Sobre cerrado"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="asset-placeholder" style="width:76px; height:60px; display:none; border-radius:1px;">
+            <span style="font-size:22px">✉️</span>
+            <span>About</span>
+          </div>
+        </div>
+
+        <!-- ── Tarjeta → /about ── -->
+        <div class="asset-item asset--tarjeta"
+             data-asset="tarjeta"
+             data-label="Equipo">
+          <img
+            src="assets/TarjetaEquipo.png"
+            alt="Tarjeta de equipo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="asset-placeholder" style="width:68px; height:46px; display:none; border-radius:1px;">
+            <span style="font-size:16px">🪪</span>
+            <span>Equipo</span>
+          </div>
+        </div>
+
+      </div><!-- /#assets-container -->
+    </div><!-- /#folder-container -->
+
+    <!-- INSTRUCCIÓN -->
+    <p class="instruction" id="instruction">
+      click para abrir el archivo
+    </p>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <span class="footer-rule">© SED — Todos los derechos reservados</span>
+    <span class="footer-rule">Archivo Documental · Acceso Restringido</span>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       ADMIN LINK
+  ═══════════════════════════════════════════ -->
+  <div class="admin-link" id="admin-link">
+    ✦ Editar periódico
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       NOTIFICACIÓN TOAST
+  ═══════════════════════════════════════════ -->
+  <div class="notification" id="notification"></div>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL — LOGIN
+  ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-login" role="dialog" aria-modal="true" aria-label="Iniciar sesión">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar">×</button>
+      <h2 class="modal-title">Acceso al Archivo</h2>
+      <p class="modal-subtitle">Credenciales requeridas</p>
+
+      <form id="form-login" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email</label>
+          <input
+            class="form-input"
+            type="email"
+            id="login-email"
+            autocomplete="email"
+            placeholder="correo@ejemplo.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Contraseña</label>
+          <input
+            class="form-input"
+            type="password"
+            id="login-password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+        <div class="form-error" id="login-error"></div>
+        <button class="btn-submit" type="submit">Entrar</button>
+      </form>
+
+      <p class="form-switch">
+        ¿Primera vez? <a id="switch-to-register">Identificarse</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL — REGISTER
+  ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-register" role="dialog" aria-modal="true" aria-label="Registrarse">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar">×</button>
+      <h2 class="modal-title">Identificarse</h2>
+      <p class="modal-subtitle">¿Cómo te llamas?</p>
+
+      <form id="form-register" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Nombre</label>
+          <input
+            class="form-input"
+            type="text"
+            id="reg-name"
+            autocomplete="name"
+            placeholder="Tu nombre"
+            required
+          />
+        </div>
+        <div class="form-error" id="reg-error"></div>
+        <button class="btn-submit" type="submit">Entrar al archivo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       EDITOR DE PERIÓDICO
+  ═══════════════════════════════════════════ -->
+  <div class="editor-overlay" id="editor-overlay" role="dialog" aria-modal="true" aria-label="Editor del periódico">
+    <div class="editor-box">
+      <div class="editor-header">
+        <div>
+          <h2 class="modal-title">Editor — SED Daily</h2>
+          <p class="editor-meta" id="editor-meta">Cargando...</p>
+        </div>
+        <button class="modal-close" onclick="document.getElementById('editor-overlay').classList.remove('active')">×</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Titular</label>
+        <input
+          class="editor-title-input"
+          type="text"
+          id="editor-title"
+          placeholder="Titular de la edición..."
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Cuerpo de la nota</label>
+        <textarea
+          class="editor-textarea"
+          id="editor-content"
+          placeholder="Escribe aquí el contenido del periódico..."
+        ></textarea>
+      </div>
+
+      <div class="editor-actions">
+        <button class="btn-secondary" id="btn-editor-cancel">Cancelar</button>
+        <button class="btn-submit" id="btn-editor-save" style="width:auto; padding:10px 28px;">Publicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════ -->
+  <script type="module" src="js/main.js"></script>
+
+  <!-- Inline fallback para placeholders de assets -->
+  <script>
+    // Activa placeholders cuando no hay imágenes reales
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.asset-item img').forEach(img => {
+        img.addEventListener('error', function() {
+          this.style.display = 'none';
+          const ph = this.nextElementSibling;
+          if (ph && ph.classList.contains('asset-placeholder')) {
+            ph.style.display = 'flex';
+          }
+        });
+      });
+
+      // Lo mismo para la carpeta principal
+      const folderImg = document.getElementById('folder');
+      const folderPh  = document.getElementById('folder-placeholder');
+      if (folderImg && folderPh) {
+        folderImg.addEventListener('error', () => {
+          folderImg.style.display = 'none';
+          folderPh.style.display  = 'flex';
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

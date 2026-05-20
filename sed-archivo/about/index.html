@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — SED Collective</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --white: #ffffff;
+      --light: #f5f4f1;
+      --gray: #d0cdc8;
+      --mid: #888;
+      --dark: #1a1a1a;
+      --teal: #2d5a52;
+      --font-body: 'DM Sans', sans-serif;
+      --font-display: 'DM Serif Display', serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--dark);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Back link ── */
+    .back-link {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 200;
+      opacity: 0.4;
+      transition: opacity 0.2s;
+      text-decoration: none;
+      color: var(--dark);
+    }
+    .back-link:hover { opacity: 1; }
+    .back-link svg { width: 22px; height: 22px; }
+
+    /* ── Logo ── */
+    .logo {
+      position: fixed;
+      top: 18px;
+      right: 28px;
+      z-index: 200;
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .logo-col { display: flex; flex-direction: column; gap: 4px; }
+    .ld { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+    .ld.sm { width: 7px; height: 7px; opacity: 0.55; }
+    .lr { width: 20px; height: 6px; background: var(--teal); border-radius: 1px; }
+    .lr.sm { width: 13px; opacity: 0.55; }
+
+    /* ── Page ── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 60px 60px 120px;
+    }
+
+    /* ── ABOUT heading ── */
+    .about-title {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(80px, 18vw, 180px);
+      color: var(--gray);
+      line-height: 0.9;
+      letter-spacing: -3px;
+      margin-bottom: 40px;
+      user-select: none;
+    }
+
+    /* ── Intro paragraph ── */
+    .intro {
+      font-size: 15px;
+      line-height: 1.65;
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 60px;
+      color: var(--dark);
+    }
+
+    /* ── Slider wrapper ── */
+    .slider-outer {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Side arrows */
+    .arrow-btn {
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+      z-index: 10;
+    }
+    .arrow-btn:hover { opacity: 1; }
+    .arrow-btn svg { width: 56px; height: 16px; }
+
+    /* Arrow: teal brushstroke style */
+    .arrow-btn svg path {
+      stroke: var(--teal);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    /* Slider viewport */
+    .slider-viewport {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .slider-track {
+      display: flex;
+      gap: 32px;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Member card ── */
+    .member-card {
+      flex-shrink: 0;
+      width: calc(50% - 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Photo box */
+    .member-photo {
+      width: 100%;
+      position: relative;
+      background: var(--gray);
+      overflow: hidden;
+      aspect-ratio: 3 / 2;
+      border: 3px solid var(--dark);
+      box-shadow: 7px 7px 0 var(--teal);
+    }
+
+    /* B&W photo */
+    .member-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%);
+    }
+
+    /* SVG placeholder (B&W) */
+    .member-photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #c0bcb8;
+    }
+
+    /* ID badge */
+    .member-id {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--teal);
+      color: var(--white);
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 6px;
+      padding: 10px 16px 13px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .member-id::before {
+      content: 'MEMBER ID';
+      font-family: var(--font-body);
+      font-size: 9px;
+      letter-spacing: 4px;
+      font-weight: 600;
+      opacity: 0.75;
+      text-transform: uppercase;
+    }
+
+    /* Name */
+    .member-name {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 26px;
+      color: var(--teal);
+      margin-top: 28px;
+      margin-bottom: 14px;
+    }
+
+    /* Bio */
+    .member-bio {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--dark);
+      max-width: 340px;
+      text-align: center;
+    }
+
+    /* ── Dots ── */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 48px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gray);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .dot.active {
+      background: var(--dark);
+    }
+
+    .dot.empty {
+      background: none;
+      border-color: var(--gray);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .page { padding: 60px 20px 100px; }
+      .about-title { font-size: 80px; }
+      .member-card { width: 100%; }
+      .arrow-btn { padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back arrow -->
+  <a class="back-link" href="../index.html" title="Back to archive">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>
+    </svg>
+  </a>
+
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-col">
+      <div class="ld"></div>
+      <div class="ld sm"></div>
+    </div>
+    <div class="logo-col" style="gap:5px;">
+      <div class="lr"></div>
+      <div class="lr sm"></div>
+      <div class="lr"></div>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- ABOUT heading -->
+    <div class="about-title">ABOUT</div>
+
+    <!-- Intro -->
+    <p class="intro">
+      We are ten young people coming from nine different countries, who met on the morning of November 10th, 2025, in a room of one of the most renowned European Design schools, precisely in Italy, in Turin, at the IED campus on Via San Quintino, for a shared purpose: to be part of the first edition of the Master in Social Ecological Design for Regenerative Practice.
+    </p>
+
+    <!-- Slider -->
+    <div class="slider-outer">
+
+      <!-- Left arrow -->
+      <button class="arrow-btn" id="btn-prev" aria-label="Previous">
+        <svg viewBox="0 0 56 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M54 8 C40 4, 20 3, 2 8" stroke="#2d5a52" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <polyline points="12,2 2,8 12,14" stroke="#2d5a52" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="slider-viewport">
+        <div class="slider-track" id="slider-track">
+
+          <!-- ── MEMBER 1: Valentina ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/valentina.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b8b4b0"/>
+                  <!-- Two poses side by side, B&W -->
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#888" opacity="0.7"/>
+                  <ellipse cx="130" cy="230" rx="65" ry="80" fill="#787470" opacity="0.6"/>
+                  <ellipse cx="270" cy="115" rx="40" ry="50" fill="#808080" opacity="0.7"/>
+                  <ellipse cx="270" cy="225" rx="62" ry="80" fill="#787470" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589671</div>
+            </div>
+            <div class="member-name">Valentina</div>
+            <p class="member-bio">
+              Valentina began in social media, realized design was meant for more, and somewhere between Instagram and hiking, found her way into social-ecological design and reconnection.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 2: Mariana ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/mariana.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b0acaa"/>
+                  <ellipse cx="130" cy="118" rx="40" ry="50" fill="#888" opacity="0.7"/>
+                  <ellipse cx="130" cy="228" rx="63" ry="80" fill="#787472" opacity="0.6"/>
+                  <ellipse cx="270" cy="112" rx="42" ry="52" fill="#808080" opacity="0.7"/>
+                  <ellipse cx="270" cy="222" rx="65" ry="82" fill="#808078" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589672</div>
+            </div>
+            <div class="member-name">Mariana</div>
+            <p class="member-bio">
+              Mariana may sometimes look a bit lost, but she's actually gathering information, inspiration and stories (and scanning the area for dogs). Now she's bringing a bit of that organized chaos to Social Ecological Design.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 3: Oliver ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b4b0ac"/>
+                  <ellipse cx="130" cy="120" rx="41" ry="50" fill="#888" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="78" fill="#787472" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="40" ry="52" fill="#808080" opacity="0.7"/>
+                  <ellipse cx="270" cy="228" rx="63" ry="80" fill="#787880" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589673</div>
+            </div>
+            <div class="member-name">Oliver</div>
+            <p class="member-bio">
+              Oliver writes, climbs hay bales, and asks questions that have no easy answers. He came to design through philosophy and hasn't looked back since — mostly because there's always something interesting ahead.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 4: Neha ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b8b4b2"/>
+                  <ellipse cx="130" cy="118" rx="40" ry="50" fill="#848484" opacity="0.7"/>
+                  <ellipse cx="130" cy="228" rx="62" ry="80" fill="#787070" opacity="0.6"/>
+                  <ellipse cx="270" cy="114" rx="42" ry="54" fill="#808080" opacity="0.7"/>
+                  <ellipse cx="270" cy="224" rx="64" ry="82" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589674</div>
+            </div>
+            <div class="member-name">Neha</div>
+            <p class="member-bio">
+              Neha explores with curiosity and intention — whether it's a new city, a complex system, or a pile of materials she's never touched before. She brings an explorer's mind to every design challenge.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 5: Agathe ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/agathe.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b2b0ae"/>
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#868686" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="80" fill="#787876" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="41" ry="51" fill="#808282" opacity="0.7"/>
+                  <ellipse cx="270" cy="226" rx="62" ry="80" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589675</div>
+            </div>
+            <div class="member-name">Agathe</div>
+            <p class="member-bio">
+              When climbing trees turned into climbing the corporate ladder, she opened her parachute and landed back into the Forest of Interconnectedness. She's now navigating her way up Mount Perspectives through the Valley of Questions.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 6: Jo ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/jo.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b2b0ae"/>
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#868686" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="80" fill="#787876" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="41" ry="51" fill="#808282" opacity="0.7"/>
+                  <ellipse cx="270" cy="226" rx="62" ry="80" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589676</div>
+            </div>
+            <div class="member-name">Jo</div>
+            <p class="member-bio">
+              Jo couldn't just see himself as a professional knitter so he entangled himself with the complex networks of an MA in Social Ecological Design.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 8: Jo ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/peter.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b2b0ae"/>
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#868686" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="80" fill="#787876" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="41" ry="51" fill="#808282" opacity="0.7"/>
+                  <ellipse cx="270" cy="226" rx="62" ry="80" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589677</div>
+            </div>
+            <div class="member-name">Peter</div>
+            <p class="member-bio">
+              Peter makes things when he wants to learn more about their history and studies history when he wants to know more about design. His quest to marry the two led him to northern Italy where he added the Italian language to his list of things to learn.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 8: Juanse ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/juanse.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b2b0ae"/>
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#868686" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="80" fill="#787876" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="41" ry="51" fill="#808282" opacity="0.7"/>
+                  <ellipse cx="270" cy="226" rx="62" ry="80" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589678</div>
+            </div>
+            <div class="member-name">Juanse</div>
+            <p class="member-bio">
+              Coming from a digital perspective into Social Ecological Design, Juanse is figuring out how to make digital tools and natural systems share the same world.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 9: Annalisa ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/annalisa.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b2b0ae"/>
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#868686" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="80" fill="#787876" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="41" ry="51" fill="#808282" opacity="0.7"/>
+                  <ellipse cx="270" cy="226" rx="62" ry="80" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589679</div>
+            </div>
+            <div class="member-name">Annalisa</div>
+            <p class="member-bio">
+              Annalisa’s insatiable curiosity led her to buy a bike and enroll in a social ecological design course – but she’s still learning how to ride.
+            </p>
+          </div>
+
+          <!-- ── MEMBER 9: Marita ── -->
+          <div class="member-card">
+            <div class="member-photo">
+              <div class="member-photo-placeholder">
+                <img src="../assets/marita.png" alt="Valentina" />
+                <svg viewBox="0 0 400 350" width="100%" height="100%">
+                  <rect width="400" height="350" fill="#b2b0ae"/>
+                  <ellipse cx="130" cy="120" rx="42" ry="52" fill="#868686" opacity="0.7"/>
+                  <ellipse cx="130" cy="232" rx="64" ry="80" fill="#787876" opacity="0.6"/>
+                  <ellipse cx="270" cy="116" rx="41" ry="51" fill="#808282" opacity="0.7"/>
+                  <ellipse cx="270" cy="226" rx="62" ry="80" fill="#787878" opacity="0.6"/>
+                </svg>
+              </div>
+              <div class="member-id">2589680</div>
+            </div>
+            <div class="member-name">Marita</div>
+            <p class="member-bio">
+              Marita is convinced she was meant to be a sea creature collecting stories instead of shells. Her work explores how design can help us rethink our relationship with the ocean—starting with plastic.
+            </p>
+          </div>
+
+
+        </div><!-- /.slider-track -->
+      </div><!-- /.slider-viewport -->
+
+      <!-- Right arrow -->
+      <button class="arrow-btn" id="btn-next" aria-label="Next">
+        <svg viewBox="0 0 56 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 8 C16 4, 36 3, 54 8" stroke="#2d5a52" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <polyline points="44,2 54,8 44,14" stroke="#2d5a52" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+    </div><!-- /.slider-outer -->
+
+    <!-- Dots -->
+    <div class="dots" id="dots"></div>
+
+  </div><!-- /.page -->
+
+  <script>
+    // ── Slider logic ─────────────────────────────────────────────
+    const track    = document.getElementById('slider-track');
+    const cards    = track.querySelectorAll('.member-card');
+    const dotsEl   = document.getElementById('dots');
+    const btnPrev  = document.getElementById('btn-prev');
+    const btnNext  = document.getElementById('btn-next');
+
+    // Cards visible at a time: 2 (desktop), 1 (mobile)
+    let perPage   = window.innerWidth <= 700 ? 1 : 2;
+    let totalPages = Math.ceil(cards.length / perPage);
+    let current   = 0;
+
+    // Build dots
+    function buildDots() {
+      dotsEl.innerHTML = '';
+      totalPages = Math.ceil(cards.length / perPage);
+
+      for (let i = 0; i < totalPages; i++) {
+        const d = document.createElement('div');
+        // First dot is empty circle (like the reference), rest are filled
+        d.className = 'dot' + (i === 0 ? ' empty' : '') + (i === current ? ' active' : '');
+        d.addEventListener('click', () => goTo(i));
+        dotsEl.appendChild(d);
+      }
+      updateDots();
+    }
+
+    function updateDots() {
+      const dots = dotsEl.querySelectorAll('.dot');
+      dots.forEach((d, i) => {
+        d.classList.remove('active');
+        if (i === current) d.classList.add('active');
+      });
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(idx, totalPages - 1));
+      const cardW   = cards[0].offsetWidth + 32; // width + gap
+      const offset  = current * perPage * cardW;
+      track.style.transform = `translateX(-${offset}px)`;
+      updateDots();
+    }
+
+    btnPrev.addEventListener('click', () => goTo(current - 1));
+    btnNext.addEventListener('click', () => goTo(current + 1));
+
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft')  goTo(current - 1);
+      if (e.key === 'ArrowRight') goTo(current + 1);
+    });
+
+    // Touch swipe
+    let touchStartX = 0;
+    track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+    track.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1));
+    });
+
+    // Responsive
+    window.addEventListener('resize', () => {
+      const newPerPage = window.innerWidth <= 700 ? 1 : 2;
+      if (newPerPage !== perPage) {
+        perPage = newPerPage;
+        current = 0;
+        buildDots();
+        goTo(0);
+      }
+    });
+
+    // Init
+    buildDots();
+  </script>
+
+</body>
+</html>

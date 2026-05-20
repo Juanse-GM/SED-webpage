@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil — SED Archive</title>
+  <link rel="stylesheet" href="../css/auth.css" />
+  <style>
+    .profile-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--manila); }
+    .profile-key { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sepia); opacity: 0.7; }
+    .profile-val { font-size: 14px; color: var(--ink); }
+    .role-badge { display: inline-block; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 8px; border: 1px solid; margin-left: 8px; }
+    .role-badge.admin { color: var(--rust); border-color: var(--rust); }
+    .role-badge.journalist { color: var(--teal); border-color: var(--teal); }
+    .role-badge.user { color: var(--sepia); border-color: var(--manila); }
+    .profile-actions { margin-top: 28px; display: flex; gap: 12px; }
+    .btn-secondary { padding: 10px 18px; background: none; border: 1px solid var(--sepia); color: var(--sepia); font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+    .btn-secondary:hover { background: var(--sepia); color: var(--cream); }
+  </style>
+</head>
+<body>
+
+  <a class="auth-back" href="../index.html">← Archivo</a>
+
+  <div class="auth-card" style="width:520px;">
+
+    <div class="auth-logo">
+      <div class="auth-logo-text">SED — Archivo Central</div>
+    </div>
+
+    <h1 class="auth-title">Mi expediente</h1>
+    <p class="auth-subtitle">Perfil de usuario</p>
+
+    <div id="profile-content" style="margin-top: 24px;">
+      <p style="text-align:center; opacity:0.4; font-size:11px;">Cargando...</p>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { waitForAuth, logoutUser } from '../js/auth.js';
+
+    const content = document.getElementById('profile-content');
+
+    const profile = await waitForAuth();
+    if (!profile) {
+      window.location.href = 'login.html?next=' + encodeURIComponent(window.location.href);
+    }
+
+    function ts(t) {
+      if (!t) return '—';
+      const d = t.toDate ? t.toDate() : new Date(t);
+      return d.toLocaleDateString('es-ES', { year:'numeric', month:'long', day:'numeric' });
+    }
+
+    const roleLabel = { admin: 'Admin', journalist: 'Redactor', user: 'Lector' }[profile.role] || profile.role;
+
+    content.innerHTML = `
+      <div class="profile-row">
+        <span class="profile-key">Nombre</span>
+        <span class="profile-val">${profile.name || '—'}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">Email</span>
+        <span class="profile-val">${profile.email}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">Rol</span>
+        <span class="profile-val">
+          ${profile.role}
+          <span class="role-badge ${profile.role}">${roleLabel}</span>
+        </span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">Miembro desde</span>
+        <span class="profile-val">${ts(profile.createdAt)}</span>
+      </div>
+      <div class="profile-row" style="border-bottom:none;">
+        <span class="profile-key">Último acceso</span>
+        <span class="profile-val">${ts(profile.lastLogin)}</span>
+      </div>
+      <div class="profile-actions">
+        <a class="btn-secondary" href="../index.html">← Archivo</a>
+        ${profile.role !== 'user' ? `<a class="btn-secondary" href="../news/editor.html">Editor</a>` : ''}
+        ${profile.role === 'admin' ? `<a class="btn-secondary" href="../admin/index.html">Admin</a>` : ''}
+        <button class="btn-secondary" id="btn-logout">Cerrar sesión</button>
+      </div>
+    `;
+
+    document.getElementById('btn-logout')?.addEventListener('click', async () => {
+      await logoutUser();
+      window.location.href = '../index.html';
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+/**
+ * editor.css — Editor de artículos WYSIWYG
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Courier+Prime:wght@400;700&display=swap');
+
+:root {
+  --cream: #f5f0e8;
+  --aged-paper: #e8dfc8;
+  --manila: #d4c4a0;
+  --ink: #1a1208;
+  --sepia: #8b6914;
+  --rust: #b5451b;
+  --teal: #2d5a52;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--cream);
+  min-height: 100vh;
+  font-family: 'Courier Prime', monospace;
+  color: var(--ink);
+}
+
+.editor-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 60px 48px 100px;
+}
+
+.editor-page-header {
+  margin-bottom: 36px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+#editor-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.editor-meta-info {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--sepia);
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+
+/* Form */
+.editor-form { display: flex; flex-direction: column; gap: 20px; }
+
+.ef-label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  margin-bottom: 7px;
+}
+
+.ef-input, .ef-textarea {
+  width: 100%;
+  background: var(--aged-paper);
+  border: 1px solid var(--manila);
+  border-bottom: 2px solid var(--sepia);
+  padding: 11px 14px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ef-input:focus, .ef-textarea:focus { border-bottom-color: var(--ink); }
+.ef-textarea { min-height: 80px; resize: vertical; }
+
+/* Quill container */
+.quill-wrapper {
+  background: var(--aged-paper);
+  border: 1px solid var(--manila);
+}
+
+.quill-wrapper .ql-toolbar {
+  border: none !important;
+  border-bottom: 1px solid var(--manila) !important;
+  background: rgba(212,196,160,0.3);
+}
+
+.quill-wrapper .ql-container {
+  border: none !important;
+  font-family: 'Courier Prime', monospace;
+  font-size: 14px;
+  min-height: 320px;
+}
+
+.quill-wrapper .ql-editor { min-height: 320px; line-height: 1.75; }
+
+/* Published toggle */
+.ef-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ef-checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.ef-checkbox-row label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--sepia);
+  cursor: pointer;
+}
+
+/* Actions */
+.editor-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.btn-publish {
+  padding: 12px 28px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-publish:hover { background: var(--teal); }
+.btn-publish:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-cancel {
+  padding: 12px 20px;
+  background: none;
+  border: 1px solid var(--sepia);
+  color: var(--sepia);
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.btn-cancel:hover { background: var(--sepia); color: var(--cream); }
+
+/* Message */
+.editor-message {
+  padding: 10px 14px;
+  font-size: 11px;
+  border: 1px solid;
+  margin-bottom: 12px;
+  display: none;
+}
+.editor-message.success { color: var(--teal); border-color: var(--teal); background: rgba(45,90,82,0.06); }
+.editor-message.error   { color: var(--rust); border-color: var(--rust); background: rgba(181,69,27,0.06); }
+
+/* Back link */
+.editor-back {
+  position: fixed;
+  top: 20px;
+  left: 28px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  opacity: 0.5;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.editor-back:hover { opacity: 1; }

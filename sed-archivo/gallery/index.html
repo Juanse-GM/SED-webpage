@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moodboard — SED Collective</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Permanent+Marker&family=Courier+Prime:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      
+
+      --jan: #477761;
+      --feb: #3A8664;
+      --mar: #249462;
+      --apr: #118D55;
+      --may: #0F7145;
+      --jun: #0E5F3B;
+      --jul: #1B5F40;
+      --aug: #256045;
+      --sep: #30614B;
+      --oct: #3C6050;
+      --nov: #476055;
+      --dec: #3B4742;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+    }
+
+    body {
+      background: #043C23;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Table surface ── */
+    .table-frame {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      background: #043C23;
+      padding: 24px;
+      scroll-behavior: smooth;
+    }
+
+    .table-surface {
+      width: 5400px;
+      height: 3500px;
+      position: relative;
+      background: linear-gradient(180deg, #334C48 0%, #3D6455 100%);
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 60px rgba(0,0,0,0.12),
+        0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    /* ── Back link ── */
+    .back-link {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 2000;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--paper);
+      padding: 8px 12px;
+      border: 1px solid var(--table-edge);
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 1px 2px 6px rgba(0,0,0,0.3);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .back-link:hover { opacity: 1; }
+
+    /* ── Filter nav ── */
+    .filter-nav {
+      position: fixed;
+      top: 16px;
+      left: 120px;
+      z-index: 2000;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      background: var(--paper);
+      padding: 6px 8px;
+      border: 1px solid var(--table-edge);
+      box-shadow: 1px 2px 6px rgba(0,0,0,0.25);
+      max-width: calc(100vw - 140px);
+    }
+
+    .filter-nav a {
+      font-family: 'Courier Prime', monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+      padding: 3px 7px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      opacity: 0.55;
+      cursor: pointer;
+    }
+
+    .filter-nav a:hover {
+      opacity: 1;
+      border-color: var(--table-edge);
+      background: var(--wood-light);
+    }
+
+    /* ── Month section ── */
+    .month-section {
+      position: absolute;
+      width: 1050px;
+      height: 850px;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      transition: box-shadow 0.3s;
+    }
+
+    .month-section:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.13);
+    }
+
+    .month-section::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .month--1  { background: var(--jan); }
+    .month--2  { background: var(--feb); }
+    .month--3  { background: var(--mar); }
+    .month--4  { background: var(--apr); }
+    .month--5  { background: var(--may); }
+    .month--6  { background: var(--jun); }
+    .month--7  { background: var(--jul); }
+    .month--8  { background: var(--aug); }
+    .month--9  { background: var(--sep); }
+    .month--10 { background: var(--oct); }
+    .month--11 { background: var(--nov); }
+    .month--12 { background: var(--dec); }
+
+    .month-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 60px 24px 24px;
+      z-index: 1;
+    }
+
+    /* ── Month header ── */
+    .month-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 20px;
+      background: rgba(26,18,8,0.06);
+      border-bottom: 1px solid rgba(26,18,8,0.12);
+      opacity: 0.95;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .month-number {
+      font-family: 'Space Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      opacity: 0.25;
+    }
+
+    .month-name {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 20px;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .month-tagline {
+      font-family: 'Courier Prime', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      opacity: 0.7;
+      margin-left: auto;
+    }
+
+    .month-number {
+      font-family: 'Space Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      color: #000000;
+      opacity: 1;
+    }
+
+    .month-name {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 20px;
+      color: #000000;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+
+    /* ── Pins (absolutely positioned, draggable) ── */
+    .pin {
+      position: absolute;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+      touch-action: none;
+      z-index: 5;
+    }
+
+    .pin:active {
+      cursor: grabbing;
+    }
+
+    .pin.dragging {
+      z-index: 50;
+      transform: scale(1.04) rotate(0deg) !important;
+      transition: none;
+    }
+
+    .pin:hover {
+      z-index: 20;
+    }
+
+    /* ── Polaroid ── */
+    .pin-polaroid {
+      background: #F8F8F8;
+      padding: 6px 6px 24px;
+      box-shadow: 2px 3px 10px rgba(0,0,0,0.15);
+      max-width: 180px;
+    }
+
+    .pin-polaroid .photo {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--paper-edge);
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .pin-polaroid .photo img,
+    .pin-polaroid .photo svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pin-polaroid .caption {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #1a1a1a;
+      margin-top: 5px;
+      line-height: 1.2;
+      padding: 0 2px;
+    }
+
+    /* ── Paper note ── */
+    .pin-note {
+      background: #F8F8F8;
+      padding: 12px 14px;
+      box-shadow: 1px 2px 8px rgba(0,0,0,0.12);
+      max-width: 200px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .pin-note strong {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Ticket / receipt ── */
+    .pin-ticket {
+      background: #F8F8F8;
+      padding: 8px 12px;
+      box-shadow: 1px 2px 6px rgba(0,0,0,0.1);
+      max-width: 170px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 8px;
+      line-height: 1.8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-right: 1px dashed var(--wood-dark);
+    }
+
+    .pin-ticket .ticket-label {
+      font-size: 8px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 3px;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* ── Clipping ── */
+    .pin-clipping {
+      background: #F8F8F8;
+      padding: 10px 12px;
+      box-shadow: 1px 2px 6px rgba(0,0,0,0.1);
+      max-width: 220px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ink);
+      opacity: 0.9;
+    }
+
+    .pin-clipping .attribution {
+      display: block;
+      margin-top: 6px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 7px;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.5;
+    }
+
+    /* ── Rotation classes ── */
+    .rot-n2 { transform: rotate(-2deg); }
+    .rot-n1 { transform: rotate(-1deg); }
+    .rot-1  { transform: rotate(1deg); }
+    .rot-2  { transform: rotate(2deg); }
+    .rot-3  { transform: rotate(3deg); }
+    .rot-n3 { transform: rotate(-3deg); }
+    .rot-n4 { transform: rotate(-4deg); }
+    .rot-4  { transform: rotate(4deg); }
+
+    /* ── Tag ── */
+    .tag {
+      display: inline-block;
+      font-family: 'Courier Prime', monospace;
+      font-size: 7px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      opacity: 0.6;
+      background: var(--paper);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .month-number { font-size: 22px; }
+      .month-name { font-size: 16px; }
+      .month-inner { padding: 50px 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="back-link" href="../index.html">← Volver</a>
+
+  <nav class="filter-nav" id="filter-nav">
+    <a href="#" data-month="1">Ene</a>
+    <a href="#" data-month="2">Feb</a>
+    <a href="#" data-month="3">Mar</a>
+    <a href="#" data-month="4">Abr</a>
+    <a href="#" data-month="5">May</a>
+    <a href="#" data-month="6">Jun</a>
+    <a href="#" data-month="7">Jul</a>
+    <a href="#" data-month="8">Ago</a>
+    <a href="#" data-month="9">Sep</a>
+    <a href="#" data-month="10">Oct</a>
+    <a href="#" data-month="11">Nov</a>
+    <a href="#" data-month="12">Dic</a>
+  </nav>
+
+  <div class="table-frame" id="table-frame">
+    <div class="table-surface" id="table-surface">
+
+      <!-- Jan -->
+      <section class="month-section month--1" data-month="1" style="left:200px;top:140px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">01</span>
+            <span class="month-name">January</span>
+          </div>
+          <div class="pin pin-polaroid rot-n2" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#d0d8dc"/><circle cx="100" cy="90" r="50" fill="#b0bcc0" opacity="0.5"/><rect x="40" y="140" width="120" height="10" fill="#a0acb0" opacity="0.4"/><rect x="60" y="155" width="80" height="6" fill="#90a0a0" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Fresh Start</div>
+          </div>
+          <div class="pin pin-note rot-1" data-w="180" data-h="80">
+            <strong>✦ Kickoff</strong><br>
+            First meetings of the year. Setting intentions, mapping the semester ahead.
+          </div>
+          <div class="pin pin-ticket rot-n1" data-w="150" data-h="80">
+            <span class="ticket-label">Workshop</span>
+            15 Jan — Design Thinking<br>
+            22 Jan — Visual Research<br>
+            Studio A · 10:00
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="70">
+            "Every project begins with a blank page. The year stretches ahead, full of possibility."
+            <span class="attribution">— Studio Notes</span>
+          </div>
+          <div class="pin pin-polaroid rot-n3" data-w="140" data-h="160" style="max-width:140px">
+            <div class="photo">
+              <svg viewBox="0 0 160 160" width="160" height="160"><rect width="160" height="160" fill="#c8d0d4"/><circle cx="55" cy="70" r="28" fill="#a8b4b8" opacity="0.5"/><circle cx="110" cy="80" r="22" fill="#b0bcc0" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Study Group A</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feb -->
+      <section class="month-section month--2" data-month="2" style="left:1450px;top:140px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">02</span>
+            <span class="month-name">February</span>
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="160" data-h="180">
+            <div class="photo">
+              <img src="../assets/mentorsTeam.jpg" alt="Mentors Team" loading="lazy" />
+            </div>
+            <div class="caption">Mentors Team</div>
+          </div>
+          <div class="pin pin-note rot-n2" data-w="200" data-h="70" style="max-width:200px">
+            <strong>Mentor sessions begin</strong><br>
+            Weekly check-ins every Thursday. First feedback loops on initial concepts.
+          </div>
+          <div class="pin pin-polaroid rot-n1" data-w="140" data-h="160">
+            <div class="photo">
+              <img src="../assets/10-10-25.jpg" alt="101025" loading="lazy" />
+            </div>
+            <div class="caption">10 – 10 – 2025</div>
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "The brief is clear — but the interpretation is where the magic lives."
+            <span class="attribution">— Briefing Notes</span>
+          </div>
+          <div class="pin pin-ticket rot-n3" data-w="150" data-h="75">
+            <span class="ticket-label">Deadline</span>
+            28 Feb — Concept Proposal<br>
+            Submit via shared drive
+          </div>
+        </div>
+      </section>
+
+      <!-- Mar -->
+      <section class="month-section month--3" data-month="3" style="left:2700px;top:140px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">03</span>
+            <span class="month-name">March</span>
+          </div>
+          <div class="pin pin-polaroid rot-n2" data-w="160" data-h="180">
+            <div class="photo">
+              <img src="../assets/nehaExplorer.jpg" alt="Neha" loading="lazy" />
+            </div>
+            <div class="caption">Neha the Explorer</div>
+          </div>
+          <div class="pin pin-note rot-1" data-w="180" data-h="75">
+            <strong>Research phase</strong><br>
+            Field studies, material exploration, context mapping. Gathering references.
+          </div>
+          <div class="pin pin-polaroid rot-2" data-w="150" data-h="170">
+            <div class="photo">
+              <img src="../assets/circoloDesing.jpg" alt="Circolo" loading="lazy" />
+            </div>
+            <div class="caption">Circolo del Design</div>
+          </div>
+          <div class="pin pin-clipping rot-n3" data-w="200" data-h="65">
+            "Design is not just what it looks like and feels like. Design is how it works."
+            <span class="attribution">— Steve Jobs</span>
+          </div>
+          <div class="pin pin-ticket rot-1" data-w="150" data-h="75">
+            <span class="ticket-label">Event</span>
+            12 Mar — Guest Lecture<br>
+            19 Mar — Studio Visit<br>
+            Sign up required
+          </div>
+        </div>
+      </section>
+
+      <!-- Apr -->
+      <section class="month-section month--4" data-month="4" style="left:3950px;top:140px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">04</span>
+            <span class="month-name">April</span>
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#d4d8b8"/><rect x="30" y="130" width="140" height="40" fill="#b0b890" opacity="0.5"/><circle cx="70" cy="90" r="25" fill="#a0b880" opacity="0.5"/><circle cx="130" cy="85" r="28" fill="#90b070" opacity="0.4"/><rect x="50" y="40" width="20" height="50" fill="#90a870" opacity="0.3"/><rect x="120" y="35" width="18" height="55" fill="#80a060" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Spring Sketches</div>
+          </div>
+          <div class="pin pin-note rot-n2" data-w="180" data-h="75">
+            <strong>Materials workshop</strong><br>
+            Exploring textures, paper stocks, binding techniques. Prototyping begins.
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "The best ideas emerge from making — not from thinking about making."
+            <span class="attribution">— Studio Mantra</span>
+          </div>
+          <div class="pin pin-polaroid rot-n3" data-w="150" data-h="170" style="max-width:150px">
+            <div class="photo">
+              <svg viewBox="0 0 170 170" width="170" height="170"><rect width="170" height="170" fill="#c8d0a8"/><rect x="20" y="100" width="130" height="40" fill="#a8b888" opacity="0.5"/><ellipse cx="60" cy="70" rx="20" ry="30" fill="#98b078" opacity="0.4"/><ellipse cx="115" cy="65" rx="22" ry="32" fill="#90a870" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Prototype I</div>
+          </div>
+          <div class="pin pin-ticket rot-1" data-w="150" data-h="75">
+            <span class="ticket-label">Review</span>
+            25 Apr — Mid-term Crit<br>
+            Present work-in-progress
+          </div>
+        </div>
+      </section>
+
+      <!-- May -->
+      <section class="month-section month--5" data-month="5" style="left:200px;top:1210px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">05</span>
+            <span class="month-name">May</span>
+          </div>
+          <div class="pin pin-polaroid rot-n2" data-w="160" data-h="180">
+            <div class="photo">
+              <img src="../assets/underSun.jpg" alt="Sun" loading="lazy" />
+            </div>
+            <div class="caption">Under the Sun</div>
+          </div>
+          <div class="pin pin-note rot-2" data-w="180" data-h="75">
+            <strong>Production phase</strong><br>
+            Full-scale prototyping. Refining details. Daily studio sessions.
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="150" data-h="170">
+            <div class="photo">
+              <img src="../assets/gilgameshTurin.jpg" alt="Gilgamesh" loading="lazy" />
+            </div>
+            <div class="caption">Gilgamesh in Turin</div>
+          </div>
+          <div class="pin pin-clipping rot-n3" data-w="200" data-h="65">
+            "Craft is not applied decoration — it is the substance of the work itself."
+            <span class="attribution">— Craft Notes</span>
+          </div>
+          <div class="pin pin-ticket rot-n1" data-w="150" data-h="75">
+            <span class="ticket-label">Workshop</span>
+            8 May — Bookbinding<br>
+            15 May — Print Setup<br>
+            Sign-up sheet in studio
+          </div>
+        </div>
+      </section>
+
+      <!-- Jun -->
+      <section class="month-section month--6" data-month="6" style="left:1450px;top:1210px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">06</span>
+            <span class="month-name">June</span>
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="160" data-h="180">
+            <div class="photo">
+              <img src="../assets/riceHouse.jpg" alt="Rice House" loading="lazy" />
+            </div>
+            <div class="caption">Rice House</div>
+          </div>
+          <div class="pin pin-note rot-n2" data-w="180" data-h="70">
+            <strong>User testing</strong><br>
+            Feedback sessions, iteration cycles. Refining based on real responses.
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "Feedback is a gift — even when it arrives wrapped in criticism."
+            <span class="attribution">— Studio Culture</span>
+          </div>
+          <div class="pin pin-polaroid rot-n1" data-w="140" data-h="160" style="max-width:140px">
+            <div class="photo">
+              <svg viewBox="0 0 160 160" width="160" height="160"><rect width="160" height="160" fill="#c8d0a0"/><rect x="20" y="80" width="120" height="50" fill="#a8b888" opacity="0.4"/><circle cx="55" cy="55" r="18" fill="#98b078" opacity="0.4"/><circle cx="105" cy="50" r="20" fill="#90a870" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Iteration 03</div>
+          </div>
+          <div class="pin pin-ticket rot-n3" data-w="150" data-h="75">
+            <span class="ticket-label">Deadline</span>
+            20 Jun — Final Prototype<br>
+            Documentation due
+          </div>
+        </div>
+      </section>
+
+      <!-- Jul -->
+      <section class="month-section month--7" data-month="7" style="left:2700px;top:1210px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">07</span>
+            <span class="month-name">July</span>
+          </div>
+          <div class="pin pin-polaroid rot-n2" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#e4d4a8"/><rect x="30" y="140" width="140" height="30" fill="#c8b888" opacity="0.5"/><circle cx="70" cy="80" r="30" fill="#d0c090" opacity="0.4"/><circle cx="135" cy="75" r="28" fill="#c8b880" opacity="0.4"/><rect x="80" y="40" width="40" height="30" rx="5" fill="#b8a870" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Exhibition Prep</div>
+          </div>
+          <div class="pin pin-note rot-1" data-w="180" data-h="75">
+            <strong>End of year show</strong><br>
+            Installing work, preparing statements. Open studio and public presentation.
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "The work is never finished — only released into the world."
+            <span class="attribution">— Exhibition Statement</span>
+          </div>
+          <div class="pin pin-ticket rot-n3" data-w="150" data-h="75">
+            <span class="ticket-label">Show</span>
+            12 Jul — Opening Night<br>
+            13-14 Jul — Open Studio<br>
+            All welcome
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="130" data-h="150" style="max-width:130px">
+            <div class="photo">
+              <svg viewBox="0 0 150 150" width="150" height="150"><rect width="150" height="150" fill="#dccaa0"/><rect x="20" y="100" width="110" height="25" fill="#c8b890" opacity="0.5"/><rect x="40" y="60" width="70" height="35" fill="#b8a880" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Installation</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aug -->
+      <section class="month-section month--8" data-month="8" style="left:3950px;top:1210px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">08</span>
+            <span class="month-name">August</span>
+          </div>
+          <div class="pin pin-polaroid rot-2" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#e8d0a0"/><circle cx="100" cy="55" r="35" fill="#dcc090" opacity="0.5"/><rect x="30" y="120" width="140" height="45" fill="#c8b088" opacity="0.4"/><ellipse cx="65" cy="100" rx="18" ry="22" fill="#d0b888" opacity="0.3"/><ellipse cx="135" cy="95" rx="20" ry="24" fill="#c8b080" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Summer Break</div>
+          </div>
+          <div class="pin pin-note rot-n1" data-w="180" data-h="75">
+            <strong>Summer break</strong><br>
+            Travel, rest, inspiration gathering. Sketchbooks come along.
+          </div>
+          <div class="pin pin-clipping rot-1" data-w="200" data-h="65">
+            "Sometimes the most productive thing you can do is step away."
+            <span class="attribution">— Summer Reading</span>
+          </div>
+          <div class="pin pin-ticket rot-n2" data-w="150" data-h="65">
+            <span class="ticket-label">Reading</span>
+            "The Ways of Seeing"<br>
+            "Design as Art"<br>
+            Summer reading list
+          </div>
+        </div>
+      </section>
+
+      <!-- Sep -->
+      <section class="month-section month--9" data-month="9" style="left:200px;top:2280px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">09</span>
+            <span class="month-name">September</span>
+          </div>
+          <div class="pin pin-polaroid rot-n2" data-w="160" data-h="180">
+            <div class="photo">
+              <img src="../assets/nehaExplorer.jpg" alt="Neha" loading="lazy" />
+            </div>
+            <div class="caption">Back to Studio</div>
+          </div>
+          <div class="pin pin-note rot-1" data-w="180" data-h="75">
+            <strong>Fall semester begins</strong><br>
+            New briefs, new collaborators. Building on summer's reflections.
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "Return to the studio with fresh eyes. The break changes everything."
+            <span class="attribution">— Studio Journal</span>
+          </div>
+          <div class="pin pin-polaroid rot-n3" data-w="150" data-h="170">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#d4c0a0"/><rect x="30" y="130" width="140" height="35" fill="#b8a888" opacity="0.5"/><circle cx="65" cy="80" r="25" fill="#c0b090" opacity="0.4"/><circle cx="135" cy="75" r="28" fill="#b8a888" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Workshop Setup</div>
+          </div>
+          <div class="pin pin-ticket rot-1" data-w="150" data-h="75">
+            <span class="ticket-label">Briefing</span>
+            15 Sep — Project Launch<br>
+            22 Sep — First Review<br>
+            Read the brief
+          </div>
+        </div>
+      </section>
+
+      <!-- Oct -->
+      <section class="month-section month--10" data-month="10" style="left:1450px;top:2280px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">10</span>
+            <span class="month-name">October</span>
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#d4b898"/><rect x="20" y="130" width="160" height="40" fill="#b8a088" opacity="0.5"/><circle cx="80" cy="80" r="28" fill="#c0a890" opacity="0.4"/><circle cx="130" cy="75" r="24" fill="#b8a088" opacity="0.4"/><rect x="60" y="45" width="15" height="40" fill="#a89078" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Field Trip</div>
+          </div>
+          <div class="pin pin-note rot-n2" data-w="180" data-h="75">
+            <strong>Field research</strong><br>
+            Visiting exhibitions, documenting urban textures, collecting references.
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "The city itself is a classroom. Every corner holds a lesson in design."
+            <span class="attribution">— Field Notes</span>
+          </div>
+          <div class="pin pin-ticket rot-n1" data-w="150" data-h="75">
+            <span class="ticket-label">Visit</span>
+            5 Oct — Museo Egizio<br>
+            12 Oct — MAO Museum<br>
+            Student discount
+          </div>
+          <div class="pin pin-polaroid rot-n3" data-w="130" data-h="150" style="max-width:130px">
+            <div class="photo">
+              <svg viewBox="0 0 150 150" width="150" height="150"><rect width="150" height="150" fill="#ccb090"/><rect x="20" y="100" width="110" height="25" fill="#b09880" opacity="0.5"/><rect x="40" y="55" width="70" height="40" fill="#a89078" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Sketchbook</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nov -->
+      <section class="month-section month--11" data-month="11" style="left:2700px;top:2280px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">11</span>
+            <span class="month-name">November</span>
+          </div>
+          <div class="pin pin-polaroid rot-n2" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#c8b098"/><rect x="25" y="135" width="150" height="35" fill="#a89080" opacity="0.5"/><circle cx="75" cy="85" r="25" fill="#b09888" opacity="0.4"/><circle cx="135" cy="80" r="22" fill="#a89080" opacity="0.4"/><rect x="50" y="45" width="100" height="8" fill="#a08878" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Final Push</div>
+          </div>
+          <div class="pin pin-note rot-1" data-w="180" data-h="75">
+            <strong>Finalising projects</strong><br>
+            Last round of refinements. Documentation, portfolios, presentation prep.
+          </div>
+          <div class="pin pin-clipping rot-2" data-w="200" data-h="65">
+            "The final 10% takes 90% of the effort — but it's what makes the work sing."
+            <span class="attribution">— Studio Wisdom</span>
+          </div>
+          <div class="pin pin-ticket rot-n3" data-w="150" data-h="75">
+            <span class="ticket-label">Deadline</span>
+            25 Nov — Final Submit<br>
+            28 Nov — Portfolio Review<br>
+            All materials due
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="140" data-h="160" style="max-width:140px">
+            <div class="photo">
+              <svg viewBox="0 0 160 160" width="160" height="160"><rect width="160" height="160" fill="#c0a890"/><rect x="20" y="105" width="120" height="30" fill="#a89080" opacity="0.5"/><rect x="40" y="60" width="80" height="40" fill="#b09888" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Portfolio</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dec -->
+      <section class="month-section month--12" data-month="12" style="left:3950px;top:2280px;">
+        <div class="month-inner">
+          <div class="month-header">
+            <span class="month-number">12</span>
+            <span class="month-name">December</span>
+          </div>
+          <div class="pin pin-polaroid rot-1" data-w="160" data-h="180">
+            <div class="photo">
+              <svg viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="#c8a8a8"/><rect x="30" y="130" width="140" height="40" fill="#b09090" opacity="0.4"/><circle cx="70" cy="80" r="28" fill="#b8a0a0" opacity="0.4"/><circle cx="135" cy="75" r="25" fill="#b09898" opacity="0.4"/><rect x="70" y="40" width="60" height="20" rx="4" fill="#a08888" opacity="0.3"/></svg>
+            </div>
+            <div class="caption">Year-end Show</div>
+          </div>
+          <div class="pin pin-note rot-n2" data-w="180" data-h="75">
+            <strong>Looking back</strong><br>
+            Reflecting on the year's work. What worked, what surprised us, what's next.
+          </div>
+          <div class="pin pin-clipping rot-1" data-w="200" data-h="65">
+            "A year's work assembled in one room. The story of a creative journey."
+            <span class="attribution">— Final Exhibition</span>
+          </div>
+          <div class="pin pin-ticket rot-n1" data-w="150" data-h="75">
+            <span class="ticket-label">Celebration</span>
+            15 Dec — Closing Event<br>
+            18 Dec — Studio Clean-up<br>
+            See you next year
+          </div>
+          <div class="pin pin-polaroid rot-n3" data-w="150" data-h="170" style="max-width:150px">
+            <div class="photo">
+              <svg viewBox="0 0 170 170" width="170" height="170"><rect width="170" height="170" fill="#c0a0a0"/><circle cx="85" cy="70" r="30" fill="#b09090" opacity="0.4"/><rect x="30" y="110" width="110" height="35" fill="#a88888" opacity="0.4"/></svg>
+            </div>
+            <div class="caption">Until Next Year</div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.table-surface -->
+  </div><!-- /.table-frame -->
+
+  <script>
+    (function() {
+      const frame = document.getElementById('table-frame');
+      const surface = document.getElementById('table-surface');
+      const sections = document.querySelectorAll('.month-section');
+      const filterLinks = document.querySelectorAll('.filter-nav a');
+
+      // ── Place pins at random non-overlapping positions within each section ──
+      function scatterPins() {
+        sections.forEach(section => {
+          const inner = section.querySelector('.month-inner');
+          const pins = section.querySelectorAll('.pin');
+          const pad = 16;
+          const headerH = 40;
+          const iw = section.clientWidth - pad * 2;
+          const ih = section.clientHeight - pad * 2 - headerH;
+
+          // Divide area into a rough grid so pins don't overlap
+          const count = pins.length;
+          const cols = Math.min(count, Math.ceil(Math.sqrt(count * (iw / ih))));
+          const rows = Math.ceil(count / cols);
+          const cw = iw / cols;
+          const rh = ih / rows;
+
+          pins.forEach((pin, i) => {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const pw = parseInt(pin.getAttribute('data-w')) || 160;
+            const ph = parseInt(pin.getAttribute('data-h')) || 180;
+
+            const cellX = pad + col * cw;
+            const cellY = pad + headerH + row * rh;
+            const maxOffX = Math.max(0, cw - pw - 8);
+            const maxOffY = Math.max(0, rh - ph - 8);
+
+            const rx = maxOffX > 0 ? Math.random() * maxOffX : 0;
+            const ry = maxOffY > 0 ? Math.random() * maxOffY : 0;
+
+            const x = Math.round(cellX + rx);
+            const y = Math.round(cellY + ry);
+
+            pin.style.left = x + 'px';
+            pin.style.top = y + 'px';
+          });
+        });
+      }
+
+      // ── Drag system (pointer events) ──
+      let drag = null;
+
+      function startDrag(e) {
+        const pin = e.currentTarget;
+        if (e.button !== undefined && e.button !== 0) return;
+        const section = pin.closest('.month-section');
+        const inner = section.querySelector('.month-inner');
+        const sRect = inner.getBoundingClientRect();
+
+        drag = {
+          pin,
+          section,
+          inner,
+          offsetX: e.clientX - pin.getBoundingClientRect().left,
+          offsetY: e.clientY - pin.getBoundingClientRect().top,
+          sLeft: sRect.left,
+          sTop: sRect.top,
+          sWidth: inner.clientWidth,
+          sHeight: inner.clientHeight,
+          pinW: pin.offsetWidth,
+          pinH: pin.offsetHeight
+        };
+
+        pin.setPointerCapture(e.pointerId);
+        pin.classList.add('dragging');
+        e.preventDefault();
+      }
+
+      function moveDrag(e) {
+        if (!drag) return;
+        const { pin, offsetX, offsetY, sLeft, sTop, sWidth, sHeight, pinW, pinH } = drag;
+
+        let x = e.clientX - sLeft - offsetX;
+        let y = e.clientY - sTop - offsetY;
+
+        // Constrain to section bounds
+        x = Math.max(0, Math.min(x, sWidth - pinW));
+        y = Math.max(0, Math.min(y, sHeight - pinH));
+
+        pin.style.left = x + 'px';
+        pin.style.top = y + 'px';
+      }
+
+      function endDrag(e) {
+        if (!drag) return;
+        drag.pin.classList.remove('dragging');
+        drag = null;
+      }
+
+      // Attach drag to all pins
+      function initDrag(pins) {
+        pins.forEach(pin => {
+          pin.addEventListener('pointerdown', startDrag);
+        });
+      }
+
+      document.addEventListener('pointermove', moveDrag);
+      document.addEventListener('pointerup', endDrag);
+
+      // ── Filter nav: scroll to section ──
+      filterLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const month = link.getAttribute('data-month');
+          const target = document.querySelector(`.month-section[data-month="${month}"]`);
+          if (!target) return;
+
+          const frameRect = frame.getBoundingClientRect();
+          const scrollLeft = target.offsetLeft - frameRect.width / 2 + target.offsetWidth / 2;
+          const scrollTop = target.offsetTop - frameRect.height / 2 + target.offsetHeight / 2;
+
+          frame.scrollTo({
+            left: Math.max(0, scrollLeft),
+            top: Math.max(0, scrollTop),
+            behavior: 'smooth'
+          });
+        });
+      });
+
+      // ── Highlight active filter on scroll ──
+      function updateFilter() {
+        const frameRect = frame.getBoundingClientRect();
+        const viewCenterX = frame.scrollLeft + frameRect.width / 2;
+        const viewCenterY = frame.scrollTop + frameRect.height / 2;
+
+        let best = null;
+        let bestDist = Infinity;
+
+        sections.forEach(section => {
+          const cx = section.offsetLeft + section.offsetWidth / 2;
+          const cy = section.offsetTop + section.offsetHeight / 2;
+          const dx = cx - viewCenterX;
+          const dy = cy - viewCenterY;
+          const dist = dx * dx + dy * dy;
+
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = section;
+          }
+        });
+
+        if (best) {
+          const id = best.getAttribute('data-month');
+          filterLinks.forEach(link => {
+            const active = link.getAttribute('data-month') === id;
+            link.style.opacity = active ? '1' : '0.55';
+            link.style.borderColor = active ? 'var(--table-edge)' : 'transparent';
+            link.style.background = active ? 'var(--wood-light)' : 'transparent';
+          });
+        }
+      }
+
+      frame.addEventListener('scroll', updateFilter);
+
+      // ── Init ──
+      scatterPins();
+      initDrag(document.querySelectorAll('.pin'));
+      updateFilter();
+
+    })();
+  </script>
+
+</body>
+</html>

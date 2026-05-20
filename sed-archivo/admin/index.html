@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — SED Archive</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-title">SED Archive</div>
+      <div class="sidebar-logo-sub">Panel de administración</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="sidebar-item active" href="#section-stats" onclick="showSection('stats')">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="7" width="3" height="6"/><rect x="5.5" y="4" width="3" height="9"/><rect x="10" y="1" width="3" height="12"/></svg>
+        Estadísticas
+      </a>
+      <a class="sidebar-item" href="#section-users" onclick="showSection('users')">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="4.5" r="2.5"/><path d="M1.5 12.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>
+        Usuarios
+      </a>
+      <a class="sidebar-item" href="../news/index.html">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="12" rx="1"/><line x1="3.5" y1="4.5" x2="10.5" y2="4.5"/><line x1="3.5" y1="7" x2="10.5" y2="7"/><line x1="3.5" y1="9.5" x2="7" y2="9.5"/></svg>
+        Periódico
+      </a>
+      <a class="sidebar-item" href="../index.html">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1L1.5 6v7h4V9h3v4h4V6L7 1z"/></svg>
+        Volver al archivo
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebar-user">Cargando...</div>
+      <button class="btn-sidebar-logout" id="btn-logout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="admin-main">
+
+    <!-- STATS -->
+    <section id="section-stats" class="admin-section">
+      <div class="admin-page-header">
+        <div class="admin-page-title">Estadísticas</div>
+        <div class="admin-page-sub">Vista general del archivo</div>
+      </div>
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-label">Usuarios</div><div class="stat-value" id="stat-users">—</div></div>
+        <div class="stat-card"><div class="stat-label">Admins</div><div class="stat-value" id="stat-admins">—</div></div>
+        <div class="stat-card"><div class="stat-label">Redactores</div><div class="stat-value" id="stat-journalists">—</div></div>
+        <div class="stat-card"><div class="stat-label">Artículos</div><div class="stat-value" id="stat-articles">—</div></div>
+        <div class="stat-card"><div class="stat-label">Comentarios</div><div class="stat-value" id="stat-comments">—</div></div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section id="section-users" class="admin-section">
+      <div class="admin-page-header">
+        <div class="admin-page-title">Gestión de usuarios</div>
+        <div class="admin-page-sub">Cambiar roles · Buscar por nombre o email</div>
+      </div>
+
+      <div class="search-bar">
+        <input class="search-input" type="text" id="search-input"
+               placeholder="Buscar por nombre o email..." />
+      </div>
+
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol actual</th>
+            <th>Registrado</th>
+            <th>Cambiar rol</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="5" style="opacity:0.4; text-align:center; padding:24px; font-size:12px;">Cargando usuarios...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="admin-toast" id="admin-toast"></div>
+
+  <script type="module">
+    import { waitForAuth, logoutUser } from '../js/auth.js';
+    import { loadUsers, updateUserRole, getStats } from '../js/admin.js';
+
+    // ── Guard ─────────────────────────────────────────────────
+    const profile = await waitForAuth();
+    if (!profile || profile.role !== 'admin') {
+      window.location.href = '../index.html';
+    }
+
+    // ── Sidebar user ─────────────────────────────────────────
+    document.getElementById('sidebar-user').innerHTML =
+      `${profile.name}<br/><span style="font-size:9px;opacity:0.5;text-transform:uppercase;letter-spacing:0.1em;">Admin</span>`;
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await logoutUser();
+      window.location.href = '../index.html';
+    });
+
+    // ── Stats ─────────────────────────────────────────────────
+    try {
+      const stats = await getStats();
+      document.getElementById('stat-users').textContent      = stats.totalUsers;
+      document.getElementById('stat-admins').textContent     = stats.admins;
+      document.getElementById('stat-journalists').textContent = stats.journalists;
+      document.getElementById('stat-articles').textContent   = stats.totalArticles;
+      document.getElementById('stat-comments').textContent   = stats.totalComments;
+    } catch (err) {
+      console.warn('Stats error:', err);
+    }
+
+    // ── Users table ───────────────────────────────────────────
+    let allUsers = [];
+
+    async function renderUsers(term = '') {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;opacity:0.4;font-size:12px;">Cargando...</td></tr>`;
+      try {
+        allUsers = await loadUsers(term);
+        if (!allUsers.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;opacity:0.4;font-size:12px;">Sin resultados</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = allUsers.map(u => `
+          <tr>
+            <td>${u.name || '—'}</td>
+            <td style="font-size:12px; opacity:0.7;">${u.email}</td>
+            <td><span class="badge ${u.role}">${u.role}</span></td>
+            <td style="font-size:11px; opacity:0.5;">${u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString('es-ES') : '—'}</td>
+            <td>
+              ${u.uid !== profile.uid ? `
+              <select class="role-select" data-uid="${u.uid}" onchange="changeRole(this)">
+                <option value="user"       ${u.role==='user'       ?'selected':''}>user</option>
+                <option value="journalist" ${u.role==='journalist' ?'selected':''}>journalist</option>
+                <option value="admin"      ${u.role==='admin'      ?'selected':''}>admin</option>
+              </select>` : '<span style="opacity:0.3;font-size:11px;">—</span>'}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#b5451b;padding:16px;font-size:12px;">${err.message}</td></tr>`;
+      }
+    }
+
+    window.changeRole = async function(select) {
+      const uid     = select.dataset.uid;
+      const newRole = select.value;
+      try {
+        await updateUserRole(uid, newRole);
+        showToast(`Rol actualizado a ${newRole}`);
+        renderUsers(document.getElementById('search-input').value);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    };
+
+    // Search debounce
+    let searchTimer;
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderUsers(e.target.value), 300);
+    });
+
+    // Section toggle
+    window.showSection = function(id) {
+      document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+      document.getElementById(`section-${id}`).style.display = 'block';
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    };
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('admin-toast');
+      t.textContent = msg;
+      t.className   = `admin-toast${isError ? ' error' : ''} show`;
+      setTimeout(() => t.className = 'admin-toast', 2800);
+    }
+
+    // Init
+    renderUsers();
+  </script>
+
+</body>
+</html>
