@@ -1,6 +1,6 @@
-/**
- * auth.css — Estilos para páginas de login, registro y perfil
- * Mantiene la estética editorial del proyecto SED
+﻿/**
+ * auth.css â€” Estilos para pÃ¡ginas de login, registro y perfil
+ * Mantiene la estÃ©tica editorial del proyecto SED
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
@@ -31,7 +31,7 @@ body {
   color: var(--ink);
 }
 
-/* ── Auth card ── */
+/* â”€â”€ Auth card â”€â”€ */
 .auth-card {
   background: var(--cream);
   border: 1px solid var(--manila);
@@ -83,7 +83,7 @@ body {
   margin-bottom: 32px;
 }
 
-/* ── Form elements ── */
+/* â”€â”€ Form elements â”€â”€ */
 .form-group { margin-bottom: 20px; }
 
 .form-label {
@@ -123,7 +123,7 @@ body {
 }
 .form-error.visible { display: block; }
 
-/* ── Buttons ── */
+/* â”€â”€ Buttons â”€â”€ */
 .btn-primary {
   width: 100%;
   padding: 13px;
@@ -141,7 +141,7 @@ body {
 .btn-primary:hover { background: var(--sepia); }
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* ── Switch link ── */
+/* â”€â”€ Switch link â”€â”€ */
 .auth-switch {
   text-align: center;
   margin-top: 20px;
@@ -156,7 +156,7 @@ body {
   text-decoration: underline;
 }
 
-/* ── Back link ── */
+/* â”€â”€ Back link â”€â”€ */
 .auth-back {
   position: fixed;
   top: 24px;
@@ -172,7 +172,7 @@ body {
 }
 .auth-back:hover { opacity: 1; }
 
-/* ── Global message ── */
+/* â”€â”€ Global message â”€â”€ */
 .auth-message {
   font-family: 'Courier Prime', monospace;
   font-size: 11px;
@@ -184,3 +184,46 @@ body {
 .auth-message.error   { color: var(--rust); border-color: var(--rust); background: rgba(181,69,27,0.06); }
 .auth-message.success { color: var(--teal); border-color: var(--teal); background: rgba(45,90,82,0.06); }
 .auth-message.visible { display: block; }
+
+/* ── Google button ── */
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 20px 0 16px;
+  gap: 12px;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--manila);
+}
+.divider span {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  opacity: 0.6;
+}
+
+.btn-google {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--aged-paper);
+  border: 1px solid var(--manila);
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-google:hover {
+  background: var(--manila);
+  border-color: var(--sepia);
+}

@@ -1,68 +1,42 @@
-/**
- * auth.js — Autenticación local sin base de datos.
- * Admin quemado en código. Usuarios se identifican solo con nombre.
- * Estado persistido en localStorage.
- */
+﻿import {
+  registerWithEmail,
+  loginWithEmail,
+  loginWithGoogle,
+  logout,
+  sendPasswordReset,
+  sendVerificationEmail,
+  onAuthChange,
+} from './services/authService.js';
 
-const ADMIN = {
-  email:    'admin@sed.com',
-  password: 'admin123',
-  name:     'Director',
-  role:     'admin',
-};
+export { onAuthChange } from './services/authService.js';
+export { sendPasswordReset } from './services/authService.js';
+export { sendVerificationEmail } from './services/authService.js';
+export { loginWithGoogle } from './services/authService.js';
 
-const STORAGE_KEY = 'sed_user';
-let _listeners = [];
+import { getCurrentProfile, waitForAuth } from './middleware/authGuard.js';
 
-function _get() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); }
-  catch { return null; }
-}
-
-function _notify() {
-  const user = _get();
-  _listeners.forEach(fn => fn(user));
-}
+export { getCurrentProfile, waitForAuth };
 
 export function getCurrentUser() {
-  return _get();
+  return getCurrentProfile();
 }
 
-/** Solo para el admin quemado. Lanza error si las credenciales no coinciden. */
-export function loginUser(email, password) {
-  if (
-    email.trim().toLowerCase() === ADMIN.email &&
-    password === ADMIN.password
-  ) {
-    const user = { name: ADMIN.name, role: ADMIN.role };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    _notify();
-    return user;
-  }
-  throw new Error('Credenciales incorrectas');
+export async function registerUser(email, name) {
+  const password = 'TemporalPass1!';
+  const result = await registerWithEmail(email, password, name);
+  return result;
 }
 
-/** Registro público: solo requiere nombre. */
-export function registerUser(name) {
-  const trimmed = name?.trim();
-  if (!trimmed) throw new Error('El nombre es requerido');
-  const user = { name: trimmed, role: 'user' };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  _notify();
-  return user;
+export async function registerFull(email, password, name) {
+  return registerWithEmail(email, password, name);
 }
 
-export function logoutUser() {
-  localStorage.removeItem(STORAGE_KEY);
-  _notify();
+export async function loginUser(email, password) {
+  return loginWithEmail(email, password);
 }
 
-export function onAuthChange(fn) {
-  _listeners.push(fn);
-  fn(_get());
-  return () => { _listeners = _listeners.filter(f => f !== fn); };
+export async function logoutUser() {
+  await logout();
 }
 
-export function waitForAuth() {
-  return Promise.resolve(_get());
-}
+

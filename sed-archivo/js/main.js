@@ -1,38 +1,35 @@
-/**
- * main.js
- * Orquestador de la landing page interactiva.
- * Maneja la carpeta, los assets y la autenticación local.
- */
-
-import { Animations }   from './animations.js';
+﻿import { Animations }   from './animations.js';
 import { Interactions } from './interactions.js';
-import { onAuthChange, loginUser, registerUser, logoutUser } from './auth.js';
+import { onAuthChange, loginUser, registerFull, loginWithGoogle, logoutUser, sendPasswordReset } from './auth.js';
+import { toFriendlyError } from './utils/errors.js';
+import { validateEmail, validatePassword, validatePasswordMatch, validateUsername } from './utils/validators.js';
 
-// ── Estado ─────────────────────────────────────────────────────
 let isOpen      = false;
 let isAnimating = false;
 
-// ── Rutas de imágenes ───────────────────────────────────────────
 const FOLDER_CLOSED = './assets/CarpetaCerrada.png';
 const FOLDER_OPEN   = './assets/CarpetaAbierta.png';
 
-// ── DOM refs ────────────────────────────────────────────────────
 const folderContainer = document.getElementById('folder-container');
 const folderImg       = document.getElementById('folder');
 const assetsContainer = document.getElementById('assets-container');
 const assetItems      = document.querySelectorAll('.asset-item');
 const instruction     = document.getElementById('instruction');
 const notification    = document.getElementById('notification');
+const leftDeco        = document.querySelector('.left-deco');
+const rightCta        = document.querySelector('.right-cta');
 
-// ── Init ────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   Animations.initEntrance();
   setupFolder();
   setupAssets();
   setupAuth();
+
+  if (new URLSearchParams(window.location.search).get('folder') === 'open') {
+    handleFolderToggle();
+  }
 });
 
-// ── Carpeta ─────────────────────────────────────────────────────
 function setupFolder() {
   Interactions.bindFolderToggle(folderContainer, handleFolderToggle);
 }
@@ -42,6 +39,8 @@ async function handleFolderToggle() {
   isAnimating = true;
 
   if (!isOpen) {
+    if (leftDeco) leftDeco.style.opacity = '0';
+    if (rightCta) rightCta.style.opacity = '0';
     await Animations.openFolder(folderContainer, folderImg, FOLDER_OPEN);
     Animations.showAssets(assetsContainer);
     if (instruction) instruction.classList.add('hidden');
@@ -50,6 +49,12 @@ async function handleFolderToggle() {
     await Animations.hideAssets(assetsContainer);
     await Animations.closeFolder(folderContainer, folderImg, FOLDER_CLOSED);
     if (instruction) instruction.classList.remove('hidden');
+    if (leftDeco) { leftDeco.classList.add('reappearing'); leftDeco.style.opacity = ''; }
+    if (rightCta) { rightCta.classList.add('reappearing'); rightCta.style.opacity = ''; }
+    setTimeout(() => {
+      if (leftDeco) leftDeco.classList.remove('reappearing');
+      if (rightCta) rightCta.classList.remove('reappearing');
+    }, 1200);
     isOpen = false;
   }
 
@@ -57,7 +62,6 @@ async function handleFolderToggle() {
   isAnimating = false;
 }
 
-// ── Assets ──────────────────────────────────────────────────────
 function setupAssets() {
   Interactions.bindAssets(assetItems, handleNavigation);
 }
@@ -66,80 +70,173 @@ function handleNavigation(route) {
   window.location.href = route;
 }
 
-// ── Auth ─────────────────────────────────────────────────────────
 function setupAuth() {
   const btnLogin     = document.getElementById('btn-login');
   const btnRegister  = document.getElementById('btn-register');
   const btnLogout    = document.getElementById('btn-logout');
   const modalLogin   = document.getElementById('modal-login');
   const modalReg     = document.getElementById('modal-register');
+  const modalForgot  = document.getElementById('modal-forgot');
   const formLogin    = document.getElementById('form-login');
   const formReg      = document.getElementById('form-register');
+  const formForgot   = document.getElementById('form-forgot');
   const adminLink    = document.getElementById('admin-link');
 
-  // Abrir modales
   btnLogin?.addEventListener('click', () => openModal(modalLogin));
   btnRegister?.addEventListener('click', () => openModal(modalReg));
 
-  // Cerrar modales (botón ×)
   document.querySelectorAll('.modal-close').forEach(btn => {
     btn.addEventListener('click', () => closeAllModals());
   });
 
-  // Cerrar al hacer click en el overlay
-  [modalLogin, modalReg].forEach(modal => {
+  [modalLogin, modalReg, modalForgot].forEach(modal => {
     modal?.addEventListener('click', e => {
       if (e.target === modal) closeAllModals();
     });
   });
 
-  // Switch entre modales
   document.getElementById('switch-to-register')?.addEventListener('click', () => {
     closeAllModals();
     openModal(modalReg);
   });
+
   document.getElementById('switch-to-login')?.addEventListener('click', () => {
     closeAllModals();
     openModal(modalLogin);
   });
 
-  // Submit login (admin)
+  document.getElementById('switch-to-forgot')?.addEventListener('click', () => {
+    closeAllModals();
+    openModal(modalForgot);
+  });
+
+  document.getElementById('switch-to-login-from-forgot')?.addEventListener('click', () => {
+    closeAllModals();
+    openModal(modalLogin);
+  });
+
+  async function handleGoogleLogin() {
+    try {
+      await loginWithGoogle();
+      closeAllModals();
+      showNotification('Welcome');
+    } catch (err) {
+      showNotification(toFriendlyError(err).message, true);
+    }
+  }
+
+  document.getElementById('btn-google-login')?.addEventListener('click', handleGoogleLogin);
+  document.getElementById('btn-google-register')?.addEventListener('click', handleGoogleLogin);
+
+  let loginSubmitting = false;
   formLogin?.addEventListener('submit', async e => {
     e.preventDefault();
+    if (loginSubmitting) return;
     const email    = document.getElementById('login-email')?.value ?? '';
     const password = document.getElementById('login-password')?.value ?? '';
     const errEl    = document.getElementById('login-error');
+
+    const emailResult = validateEmail(email);
+    if (!emailResult.valid) { showFormError(errEl, emailResult.error); return; }
+    if (!password)         { showFormError(errEl, 'Password is required'); return; }
+
+    loginSubmitting = true;
+    const btn = formLogin.querySelector('.btn-submit');
+    if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
+
     try {
-      loginUser(email, password);
+      await loginUser(email, password);
       closeAllModals();
       formLogin.reset();
+      showNotification('Welcome back');
     } catch (err) {
-      showFormError(errEl, err.message);
+      showFormError(errEl, toFriendlyError(err).message);
+    } finally {
+      loginSubmitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Login'; }
     }
   });
 
-  // Submit registro (solo nombre)
-  formReg?.addEventListener('submit', e => {
+  let regSubmitting = false;
+  formReg?.addEventListener('submit', async e => {
     e.preventDefault();
-    const name  = document.getElementById('reg-name')?.value ?? '';
-    const errEl = document.getElementById('reg-error');
+    if (regSubmitting) return;
+
+    const name      = document.getElementById('reg-name')?.value ?? '';
+    const email     = document.getElementById('reg-email')?.value ?? '';
+    const password  = document.getElementById('reg-password')?.value ?? '';
+    const password2 = document.getElementById('reg-password2')?.value ?? '';
+    const errEl     = document.getElementById('reg-error');
+    const sucEl     = document.getElementById('reg-success');
+
+    const nameResult = validateUsername(name);
+    if (!nameResult.valid) { showFormError(errEl, nameResult.error); return; }
+
+    const emailResult = validateEmail(email);
+    if (!emailResult.valid) { showFormError(errEl, emailResult.error); return; }
+
+    const passResult = validatePassword(password);
+    if (!passResult.valid) { showFormError(errEl, passResult.error); return; }
+
+    const matchResult = validatePasswordMatch(password, password2);
+    if (!matchResult.valid) { showFormError(errEl, matchResult.error); return; }
+
+    regSubmitting = true;
+    const btn = formReg.querySelector('.btn-submit');
+    if (btn) { btn.disabled = true; btn.textContent = 'Creating account...'; }
+
     try {
-      registerUser(name);
-      closeAllModals();
+      await registerFull(email, password, name.trim());
       formReg.reset();
+      if (sucEl) {
+        sucEl.textContent = 'Account created! Check your email to verify.';
+        sucEl.classList.add('visible');
+      }
+      setTimeout(() => {
+        closeAllModals();
+        showNotification('Account created! Check your email to verify.');
+      }, 2000);
     } catch (err) {
-      showFormError(errEl, err.message);
+      showFormError(errEl, toFriendlyError(err).message);
+    } finally {
+      regSubmitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
     }
   });
 
-  // Logout
-  btnLogout?.addEventListener('click', () => {
-    logoutUser();
+  let forgotSubmitting = false;
+  formForgot?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (forgotSubmitting) return;
+    const email = document.getElementById('forgot-email')?.value ?? '';
+    const errEl = document.getElementById('forgot-error');
+
+    const emailResult = validateEmail(email);
+    if (!emailResult.valid) { showFormError(errEl, emailResult.error); return; }
+
+    forgotSubmitting = true;
+    const btn = formForgot.querySelector('.btn-submit');
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+
+    try {
+      await sendPasswordReset(email);
+      closeAllModals();
+      formForgot.reset();
+      showNotification('Reset link sent. Check your email.');
+    } catch (err) {
+      showFormError(errEl, toFriendlyError(err).message);
+    } finally {
+      forgotSubmitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Send reset link'; }
+    }
+  });
+
+  btnLogout?.addEventListener('click', async () => {
+    await logoutUser();
   });
 
   const userStatus = document.getElementById('user-status');
 
-  // Reactivo al estado de auth
   onAuthChange(user => {
     if (user) {
       if (btnLogin)    btnLogin.style.display    = 'none';
@@ -147,7 +244,10 @@ function setupAuth() {
       if (btnLogout)   btnLogout.style.display   = 'inline-block';
       if (userStatus)  userStatus.textContent    = user.name;
 
-      if (adminLink) adminLink.classList.toggle('visible', user.role === 'admin');
+      if (adminLink) {
+        adminLink.classList.toggle('visible', user.role === 'admin');
+        adminLink.onclick = () => { window.location.href = 'admin/index.html'; };
+      }
     } else {
       if (btnLogin)    btnLogin.style.display    = 'inline-block';
       if (btnRegister) btnRegister.style.display = 'inline-block';
@@ -161,7 +261,7 @@ function setupAuth() {
 
 function openModal(modal) {
   if (!modal) return;
-  modal.querySelectorAll('.form-error').forEach(el => {
+  modal.querySelectorAll('.form-error, .form-success').forEach(el => {
     el.textContent = '';
     el.classList.remove('visible');
   });
@@ -178,7 +278,6 @@ function showFormError(el, msg) {
   el.classList.add('visible');
 }
 
-// ── Notification toast (usado por otros módulos) ─────────────────
 export function showNotification(msg, isError = false) {
   if (!notification) return;
   notification.textContent = msg;

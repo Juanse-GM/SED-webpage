@@ -1,14 +1,14 @@
-# SED — Archivo Central
-### Plataforma Editorial Interactiva · Firebase + Roles + CMS
+﻿# SED — Central Archive
+### Interactive Editorial Platform · Firebase + Roles + CMS
 
 ---
 
-## Estructura del proyecto
+## Project structure
 
-```
+`
 sed-archivo/
-├── index.html                  ← Landing page (carpeta interactiva)
-├── firestore.rules             ← Reglas de seguridad Firestore
+├── index.html                  ← Landing page (interactive folder)
+├── firestore.rules             ← Firestore security rules
 ├── README.md
 │
 ├── pages/
@@ -17,11 +17,11 @@ sed-archivo/
 │   └── profile.html
 │
 ├── news/
-│   ├── index.html              ← Lista + vista de artículos + comentarios
-│   └── editor.html             ← Editor WYSIWYG (admin / journalist)
+│   ├── index.html              ← Article list + view + comments
+│   └── editor.html             ← WYSIWYG editor (admin / journalist)
 │
 ├── admin/
-│   └── index.html              ← Panel de administración (solo admin)
+│   └── index.html              ← Admin panel (admin only)
 │
 ├── about/index.html
 ├── gallery/index.html
@@ -34,7 +34,7 @@ sed-archivo/
 │   └── editor.css
 │
 ├── js/
-│   ├── firebase-config.js      ← ⚙️  PON TU CONFIG AQUÍ
+│   ├── firebase-config.js      ← ⚙️  PUT YOUR CONFIG HERE
 │   ├── auth.js
 │   ├── role-manager.js
 │   ├── permissions.js
@@ -51,41 +51,41 @@ sed-archivo/
     ├── CarpetaCerrada.png
     ├── CarpetaAbierta.png
     └── ...
-```
+`
 
 ---
 
-## Setup paso a paso
+## Step-by-step setup
 
-### 1. Crear proyecto Firebase
+### 1. Create Firebase project
 
-1. Ve a https://console.firebase.google.com
-2. Nuevo proyecto → nombre: `sed-archivo`
-3. Desactiva Analytics si no lo necesitas
+1. Go to https://console.firebase.google.com
+2. New project → name: sed-archivo
+3. Disable Analytics if not needed
 
-### 2. Activar Authentication
+### 2. Enable Authentication
 
-1. Build → Authentication → Comenzar
-2. Sign-in method → Email/contraseña → Habilitar → Guardar
+1. Build → Authentication → Get started
+2. Sign-in method → Email/Password → Enable → Save
 
-### 3. Crear Firestore
+### 3. Create Firestore
 
-1. Build → Firestore Database → Crear base de datos
-2. Modo producción → región eur3 → Listo
+1. Build → Firestore Database → Create database
+2. Production mode → eur3 region → Done
 
-### 4. Aplicar reglas de seguridad
+### 4. Apply security rules
 
-1. Firestore → tab Reglas
-2. Copia el contenido de `firestore.rules` y pégalo
-3. Publicar
+1. Firestore → Rules tab
+2. Copy the contents of irestore.rules and paste
+3. Publish
 
-### 5. Registrar la app web y obtener config
+### 5. Register the web app and get config
 
-1. Proyecto → ícono </> (Web) → nombre: `sed-web`
-2. Copia el objeto firebaseConfig
-3. Pégalo en `js/firebase-config.js`
+1. Project → </> icon (Web) → name: sed-web
+2. Copy the firebaseConfig object
+3. Paste it in js/firebase-config.js
 
-```js
+`js
 const firebaseConfig = {
   apiKey:            "AIzaSy...",
   authDomain:        "sed-archivo.firebaseapp.com",
@@ -94,52 +94,52 @@ const firebaseConfig = {
   messagingSenderId: "123456789",
   appId:             "1:123...:web:abc..."
 };
-```
+`
 
-### 6. Crear el primer administrador
+### 6. Create the first admin
 
-1. Regístrate en /pages/register.html
-2. En Firebase Console → Firestore → users → [tu uid]
-3. Edita el campo `role` de `"user"` a `"admin"`
-4. Desde ese momento puedes promover usuarios desde /admin
+1. Register at /pages/register.html
+2. In Firebase Console → Firestore → users → [your uid]
+3. Edit the ole field from "user" to "admin"
+4. From then on you can promote users from /admin
 
-### 7. Correr localmente
+### 7. Run locally
 
-```bash
+`ash
 npx serve .
-# o
+# or
 python3 -m http.server 8080
-# o (recomendado)
+# or (recommended)
 npm install -g firebase-tools && firebase serve
-```
+`
 
-### 8. Deploy a Firebase Hosting
+### 8. Deploy to Firebase Hosting
 
-```bash
+`ash
 firebase init hosting
 # public directory: .
 # single-page app: No
 # overwrite index.html: No
 firebase deploy
-```
+`
 
 ---
 
-## Roles y permisos
+## Roles and permissions
 
-| Acción                        | user | journalist | admin |
+| Action                        | user | journalist | admin |
 |-------------------------------|:----:|:----------:|:-----:|
-| Ver contenido público         |  ✅  |     ✅     |  ✅   |
-| Comentar artículos            |  ✅  |     ✅     |  ✅   |
-| Editar/borrar comentario propio|  ✅  |     ✅     |  ✅   |
-| Crear/editar/borrar artículos |  ❌  |     ✅     |  ✅   |
-| Borrar cualquier comentario   |  ❌  |     ❌     |  ✅   |
-| Panel de admin                |  ❌  |     ❌     |  ✅   |
-| Gestionar roles               |  ❌  |     ❌     |  ✅   |
+| View public content           |  ✅  |     ✅     |  ✅   |
+| Comment on articles           |  ✅  |     ✅     |  ✅   |
+| Edit/delete own comment       |  ✅  |     ✅     |  ✅   |
+| Create/edit/delete articles   |  ❌  |     ✅     |  ✅   |
+| Delete any comment            |  ❌  |     ❌     |  ✅   |
+| Admin panel                   |  ❌  |     ❌     |  ✅   |
+| Manage roles                  |  ❌  |     ❌     |  ✅   |
 
 ---
 
-## Colecciones Firestore
+## Firestore collections
 
 **users** — uid, name, email, role, createdAt, lastLogin
 **newspaper_pages** — slug, title, summary, content, authorUid, authorName, published, createdAt, updatedAt

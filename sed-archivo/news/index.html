@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js"
+    }
+  }
+  </script>
   <style>
     :root {
       --white:#ffffff; --off-white:#f8f7f4; --light-gray:#e2e0da;
@@ -32,6 +41,7 @@
     .user-chip{font-size:11px;color:var(--text-light);letter-spacing:.05em;}
     .role-chip{display:inline-block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;border:1px solid;margin-left:6px;vertical-align:middle;}
     .role-chip.admin{color:var(--rust);border-color:var(--rust);}
+    .role-chip.journalist{color:var(--teal);border-color:var(--teal);}
     .role-chip.user{color:#888;border-color:#ccc;}
 
     .page{max-width:960px;margin:0 auto;padding:72px 48px 140px;}
@@ -135,13 +145,18 @@
     .btn-modal-submit:hover{background:var(--teal);}
     .modal-switch{text-align:center;margin-top:16px;font-size:11px;color:var(--text-light);}
     .modal-switch a{color:var(--text-dark);cursor:pointer;text-decoration:underline;}
+    .modal-divider{display:flex;align-items:center;margin:20px 0 16px;gap:12px;}
+    .modal-divider::before,.modal-divider::after{content:'';flex:1;height:1px;background:var(--light-gray);}
+    .modal-divider span{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-light);opacity:.6;}
+    .btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;background:var(--off-white);border:1px solid var(--light-gray);font-family:var(--font-body);font-size:11px;letter-spacing:.08em;color:var(--text-dark);cursor:pointer;transition:all .2s;}
+    .btn-google:hover{background:var(--light-gray);border-color:var(--mid-gray);}
 
     @media(max-width:700px){.masthead{grid-template-columns:1fr;}.page{padding:60px 20px 100px;}.news-auth{top:12px;right:14px;}.modal-box{padding:32px 24px;}}
   </style>
 </head>
 <body>
 
-  <a class="back-link" href="../index.html">
+  <a class="back-link" href="../index.html?folder=open">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>
     </svg>
@@ -150,9 +165,9 @@
   <!-- Auth bar -->
   <div class="news-auth" id="news-auth">
     <span class="user-chip" id="user-chip"></span>
-    <button class="btn-sm" id="btn-login">Entrar</button>
-    <button class="btn-sm primary" id="btn-register">Registrarse</button>
-    <button class="btn-sm danger" id="btn-logout" style="display:none">Salir</button>
+    <button class="btn-sm" id="btn-login">Login</button>
+    <button class="btn-sm primary" id="btn-register">Register</button>
+    <button class="btn-sm danger" id="btn-logout" style="display:none">Logout</button>
   </div>
 
   <div class="page">
@@ -160,28 +175,28 @@
     <div class="masthead">
       <div class="masthead-title">THE SED<br/>DAILY</div>
       <div class="masthead-right">
-        <div class="masthead-sub" id="page-subtitle">Últimas ediciones</div>
+        <div class="masthead-sub" id="page-subtitle">Latest editions</div>
         <div class="tagline">Daily feed on the events that unfold. The SED collective is committed to giving voice to reflections, doubts, and questions.</div>
       </div>
     </div>
     <hr class="rule thick" />
 
-    <!-- Editor bar (solo admin) -->
+    <!-- Editor bar (admin only) -->
     <div class="editor-bar" id="editor-bar">
-      <span>Tienes permisos de edición.</span>
-      <a class="btn-create" href="editor.html">+ Nuevo artículo</a>
+      <span>You have editing permissions.</span>
+      <a class="btn-create" href="editor.html">+ New article</a>
     </div>
 
     <!-- Articles list view -->
     <div id="list-view">
       <div class="articles-list" id="articles-list">
-        <p style="opacity:.4;font-size:12px;">Cargando artículos...</p>
+        <p style="opacity:.4;font-size:12px;">Loading articles...</p>
       </div>
     </div>
 
     <!-- Single article view -->
     <div id="article-view">
-      <button onclick="showList()" style="background:none;border:none;cursor:pointer;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:24px;padding:0;">← Todas las ediciones</button>
+      <button onclick="showList()" style="background:none;border:none;cursor:pointer;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:24px;padding:0;">← All editions</button>
       <div class="article-view-header">
         <h1 class="article-view-title" id="av-title"></h1>
         <div class="article-view-meta" id="av-meta"></div>
@@ -200,7 +215,7 @@
       <svg width="40" height="12" viewBox="0 0 40 12" fill="none"><line x1="38" y1="6" x2="2" y2="6" stroke="currentColor" stroke-width="1.5"/><polyline points="10,1 2,6 10,11" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
     </button>
     <div class="nav-items" id="nav-items">
-      <span class="nav-item active">Todas las ediciones</span>
+      <span class="nav-item active">All editions</span>
     </div>
     <button class="nav-arrow" onclick="navigate(1)">
       <svg width="40" height="12" viewBox="0 0 40 12" fill="none"><line x1="2" y1="6" x2="38" y2="6" stroke="currentColor" stroke-width="1.5"/><polyline points="30,1 38,6 30,11" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
@@ -212,54 +227,68 @@
   <!-- Modal — Login -->
   <div class="modal-overlay" id="modal-login" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <button class="modal-close" aria-label="Cerrar">×</button>
-      <h2 class="modal-title">Acceso al Archivo</h2>
-      <p class="modal-subtitle">Credenciales requeridas</p>
+      <button class="modal-close" aria-label="Close">×</button>
+      <h2 class="modal-title">Archive Access</h2>
+      <p class="modal-subtitle">Required credentials</p>
       <form id="form-login" novalidate>
         <div class="mf-group">
           <label class="mf-label" for="login-email">Email</label>
-          <input class="mf-input" type="email" id="login-email" autocomplete="email" placeholder="correo@ejemplo.com" required />
+          <input class="mf-input" type="email" id="login-email" autocomplete="email" placeholder="email@example.com" required />
         </div>
         <div class="mf-group">
-          <label class="mf-label" for="login-password">Contraseña</label>
+          <label class="mf-label" for="login-password">Password</label>
           <input class="mf-input" type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required />
         </div>
         <div class="mf-error" id="login-error"></div>
-        <button class="btn-modal-submit" type="submit">Entrar</button>
+        <button class="btn-modal-submit" type="submit">Login</button>
       </form>
-      <p class="modal-switch">¿Primera vez? <a id="switch-to-register">Identificarse</a></p>
+      <div class="modal-divider"><span>or</span></div>
+      <button class="btn-google" id="btn-google-login" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+      <p class="modal-switch">First time? <a id="switch-to-register">Register</a></p>
     </div>
   </div>
 
   <!-- Modal — Register -->
   <div class="modal-overlay" id="modal-register" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <button class="modal-close" aria-label="Cerrar">×</button>
-      <h2 class="modal-title">Identificarse</h2>
-      <p class="modal-subtitle">¿Cómo te llamas?</p>
+      <button class="modal-close" aria-label="Close">×</button>
+      <h2 class="modal-title">Register</h2>
+      <p class="modal-subtitle">Enter your email to join the archive</p>
       <form id="form-register" novalidate>
         <div class="mf-group">
-          <label class="mf-label" for="reg-name">Nombre</label>
-          <input class="mf-input" type="text" id="reg-name" autocomplete="name" placeholder="Tu nombre" required />
+          <label class="mf-label" for="reg-email">Email</label>
+          <input class="mf-input" type="email" id="reg-email" autocomplete="email" placeholder="email@example.com" required />
+        </div>
+        <div class="mf-group">
+          <label class="mf-label" for="reg-name">Name</label>
+          <input class="mf-input" type="text" id="reg-name" autocomplete="name" placeholder="Your name" required />
         </div>
         <div class="mf-error" id="reg-error"></div>
-        <button class="btn-modal-submit" type="submit">Entrar al archivo</button>
+        <button class="btn-modal-submit" type="submit">Enter the archive</button>
       </form>
-      <p class="modal-switch">¿Ya tienes cuenta? <a id="switch-to-login">Iniciar sesión</a></p>
+      <div class="modal-divider"><span>or</span></div>
+      <button class="btn-google" id="btn-google-register" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign up with Google
+      </button>
+      <p class="modal-switch">Already have an account? <a id="switch-to-login">Sign in</a></p>
     </div>
   </div>
 
   <script type="module">
-    import { onAuthChange, loginUser, registerUser, logoutUser } from '../js/auth.js';
-    import { isAdmin }                                            from '../js/permissions.js';
+    import { onAuthChange, loginUser, registerUser, logoutUser, loginWithGoogle } from '../js/auth.js';
+    import { toFriendlyError } from '../js/utils/errors.js';
+    import { isAdmin }        from '../js/middleware/authGuard.js';
     import { getArticles, deleteArticle }                        from '../js/newspaper.js';
-    import { getComments, addComment, editComment, deleteComment } from '../js/comments.js';
+    import { addComment, editComment, deleteComment, watchComments, unwatchComments } from '../js/comments.js';
 
     let currentUser    = null;
     let articles       = [];
     let currentArticle = null;
 
-    // ── Modals ────────────────────────────────────────────────
     const modalLogin = document.getElementById('modal-login');
     const modalReg   = document.getElementById('modal-register');
 
@@ -279,25 +308,48 @@
     document.getElementById('switch-to-login').addEventListener('click', () => { closeModals(); openModal(modalLogin); });
     [modalLogin, modalReg].forEach(m => m.addEventListener('click', e => { if (e.target===m) closeModals(); }));
 
-    document.getElementById('form-login').addEventListener('submit', e => {
+    let loginSubmitting = false;
+    document.getElementById('form-login').addEventListener('submit', async e => {
       e.preventDefault();
+      if (loginSubmitting) return;
       const email    = document.getElementById('login-email').value;
       const password = document.getElementById('login-password').value;
-      try { loginUser(email, password); closeModals(); e.target.reset(); }
-      catch (err) { showFormError(document.getElementById('login-error'), err.message); }
+      const errEl    = document.getElementById('login-error');
+      if (!email || !password) { showFormError(errEl, 'Email and password are required'); return; }
+      loginSubmitting = true;
+      try { await loginUser(email, password); closeModals(); e.target.reset(); }
+      catch (err) { showFormError(errEl, toFriendlyError(err).message); }
+      finally { loginSubmitting = false; }
     });
 
-    document.getElementById('form-register').addEventListener('submit', e => {
+    let regSubmitting = false;
+    document.getElementById('form-register').addEventListener('submit', async e => {
       e.preventDefault();
-      const name = document.getElementById('reg-name').value;
-      try { registerUser(name); closeModals(); e.target.reset(); }
-      catch (err) { showFormError(document.getElementById('reg-error'), err.message); }
+      if (regSubmitting) return;
+      const email = document.getElementById('reg-email')?.value ?? '';
+      const name  = document.getElementById('reg-name').value;
+      const errEl = document.getElementById('reg-error');
+      if (!email || !name) { showFormError(errEl, 'Email and name are required'); return; }
+      regSubmitting = true;
+      try {
+        await registerUser(email, name);
+        closeModals(); e.target.reset();
+      }
+      catch (err) { showFormError(errEl, toFriendlyError(err).message); }
+      finally { regSubmitting = false; }
     });
 
     document.getElementById('btn-logout').addEventListener('click', () => logoutUser());
 
+    async function handleGoogleLogin() {
+      try { await loginWithGoogle(); closeModals(); }
+      catch (err) { toast(toFriendlyError(err).message, true); }
+    }
+    document.getElementById('btn-google-login')?.addEventListener('click', handleGoogleLogin);
+    document.getElementById('btn-google-register')?.addEventListener('click', handleGoogleLogin);
+
     // ── Auth UI ───────────────────────────────────────────────
-    onAuthChange((profile) => {
+    onAuthChange(async (profile) => {
       currentUser = profile;
       const chip   = document.getElementById('user-chip');
       const btnL   = document.getElementById('btn-login');
@@ -306,7 +358,7 @@
       const edBar  = document.getElementById('editor-bar');
 
       if (profile) {
-        const roleLabel = {admin:'Admin',user:'Lector'}[profile.role] || profile.role;
+        const roleLabel = {admin:'Admin',user:'Reader'}[profile.role] || profile.role;
         chip.innerHTML = `${profile.name} <span class="role-chip ${profile.role}">${roleLabel}</span>`;
         btnL.style.display   = 'none';
         btnR.style.display   = 'none';
@@ -320,6 +372,7 @@
         btnR.style.display   = 'inline-block';
         btnOut.style.display = 'none';
         edBar.classList.remove('visible');
+        if (currentArticle) renderComments(currentArticle.id);
       }
 
       loadArticles();
@@ -331,7 +384,7 @@
       try {
         articles = getArticles();
         if (!articles.length) {
-          el.innerHTML = '<p style="opacity:.4;font-size:13px;font-style:italic;">Aún no hay artículos publicados.</p>';
+          el.innerHTML = '<p style="opacity:.4;font-size:13px;font-style:italic;">No articles published yet.</p>';
           updateNav([]);
           return;
         }
@@ -343,7 +396,7 @@
             <div class="article-card" onclick="openArticle('${a.id}')">
               <div class="article-card-inner">
                 <div class="article-card-text">
-                  <h2>${a.title}${!a.published ? '<span class="draft-badge">Borrador</span>' : ''}</h2>
+                  <h2>${a.title}${!a.published ? '<span class="draft-badge">Draft</span>' : ''}</h2>
                   <div class="article-card-meta">${a.authorName} · ${formatDate(a.createdAt)}</div>
                   <p>${a.summary}</p>
                 </div>
@@ -360,7 +413,7 @@
     function updateNav(arts) {
       const nav = document.getElementById('nav-items');
       if (!arts.length) {
-        nav.innerHTML = '<span class="nav-item active">Todas las ediciones</span>';
+        nav.innerHTML = '<span class="nav-item active">All editions</span>';
         return;
       }
       nav.innerHTML = arts.map((a, i) =>
@@ -368,7 +421,7 @@
       ).join('');
     }
 
-    window.openArticle = function(id) {
+    window.openArticle = async function(id) {
       currentArticle = articles.find(a => a.id === id) || null;
       if (!currentArticle) return;
 
@@ -404,25 +457,26 @@
 
     window.showList = function() {
       currentArticle = null;
+      unwatchComments();
       document.getElementById('list-view').style.display    = 'block';
       document.getElementById('article-view').style.display = 'none';
-      document.getElementById('page-subtitle').textContent  = 'Últimas ediciones';
+      document.getElementById('page-subtitle').textContent  = 'Latest editions';
     };
 
     function renderArticleActions(article) {
       const el = document.getElementById('av-actions');
       if (!isAdmin()) { el.innerHTML = ''; return; }
       el.innerHTML = `
-        <a class="btn-sm" href="editor.html?id=${article.id}" style="font-size:10px;padding:5px 12px;">Editar</a>
-        <button class="btn-sm danger" onclick="handleDelete('${article.id}')" style="font-size:10px;padding:5px 12px;">Eliminar</button>
+        <a class="btn-sm" href="editor.html?id=${article.id}" style="font-size:10px;padding:5px 12px;">Edit</a>
+        <button class="btn-sm danger" onclick="handleDelete('${article.id}')" style="font-size:10px;padding:5px 12px;">Delete</button>
       `;
     }
 
     window.handleDelete = function(id) {
-      if (!confirm('¿Eliminar este artículo?')) return;
+      if (!confirm('Delete this article?')) return;
       try {
         deleteArticle(id);
-        toast('Artículo eliminado');
+        toast('Article deleted');
         showList();
         loadArticles();
       } catch (err) { toast(err.message, true); }
@@ -430,57 +484,59 @@
 
     // ── Comments ──────────────────────────────────────────────
     function renderComments(articleId) {
-      const el       = document.getElementById('comments-section');
-      const comments = getComments(articleId);
+      const el = document.getElementById('comments-section');
 
-      const commentForm = currentUser
-        ? `<div class="comment-form">
-             <textarea id="comment-input" rows="2" placeholder="Escribe un comentario..."></textarea>
-             <button class="btn-comment" onclick="submitComment('${articleId}')">Publicar</button>
-           </div>`
-        : `<p class="login-prompt">
-             <button onclick="document.getElementById('btn-register').click()">Identifícate</button>
-             para comentar.
-           </p>`;
+      function draw(comments) {
+        const commentForm = currentUser
+          ? `<div class="comment-form">
+               <textarea id="comment-input" rows="2" placeholder="Write a comment..."></textarea>
+               <button class="btn-comment" onclick="submitComment('${articleId}')">Post</button>
+             </div>`
+          : `<p class="login-prompt">
+               <button onclick="document.getElementById('btn-register').click()">Register</button>
+               to comment.
+             </p>`;
 
-      const commentItems = comments.map(c => {
-        const canDel  = currentUser && (currentUser.name === c.userUid || isAdmin());
-        const canEdit = currentUser && currentUser.name === c.userUid;
-        return `
-          <div class="comment-item" id="comment-${c.id}">
-            <div>
-              <div class="comment-author">${c.userName}</div>
-              <div class="comment-text" id="ctxt-${c.id}">${c.content}</div>
-              <div class="comment-date">${formatDate(c.createdAt)}</div>
-            </div>
-            <div class="comment-actions">
-              ${canEdit ? `<button class="btn-tiny edit" onclick="editCommentUI('${c.id}','${articleId}')">Editar</button>` : ''}
-              ${canDel  ? `<button class="btn-tiny del"  onclick="removeComment('${c.id}','${articleId}')">Borrar</button>` : ''}
-            </div>
-          </div>`;
-      }).join('');
+        const commentItems = comments.map(c => {
+          const canDel  = currentUser && (currentUser.uid === c.userUid || isAdmin());
+          const canEdit = currentUser && currentUser.uid === c.userUid;
+          return `
+            <div class="comment-item" id="comment-${c.id}">
+              <div>
+                <div class="comment-author">${c.userName}</div>
+                <div class="comment-text" id="ctxt-${c.id}">${c.content}</div>
+                <div class="comment-date">${formatDate(c.createdAt)}</div>
+              </div>
+              <div class="comment-actions">
+                ${canEdit ? `<button class="btn-tiny edit" onclick="editCommentUI('${c.id}','${articleId}')">Edit</button>` : ''}
+                ${canDel  ? `<button class="btn-tiny del"  onclick="removeComment('${c.id}','${articleId}')">Delete</button>` : ''}
+              </div>
+            </div>`;
+        }).join('');
 
-      el.innerHTML = `
-        <div class="comments-title">Comentarios (${comments.length})</div>
-        ${commentForm}
-        ${commentItems || '<p style="font-size:12px;opacity:.4;font-style:italic;">Sin comentarios todavía.</p>'}
-      `;
+        el.innerHTML = `
+          <div class="comments-title">Comments (${comments.length})</div>
+          ${commentForm}
+          ${commentItems || '<p style="font-size:12px;opacity:.4;font-style:italic;">No comments yet.</p>'}
+        `;
+      }
+
+      watchComments(articleId, draw);
     }
 
-    window.submitComment = function(articleId) {
+    window.submitComment = async function(articleId) {
       const input   = document.getElementById('comment-input');
       const content = input?.value?.trim();
       if (!content) return;
       try {
-        addComment(articleId, content);
+        await addComment(articleId, content);
         input.value = '';
-        renderComments(articleId);
       } catch (err) { toast(err.message, true); }
     };
 
-    window.removeComment = function(commentId, articleId) {
-      if (!confirm('¿Eliminar este comentario?')) return;
-      try { deleteComment(commentId); renderComments(articleId); }
+    window.removeComment = async function(commentId, articleId) {
+      if (!confirm('Delete this comment?')) return;
+      try { await deleteComment(commentId); }
       catch (err) { toast(err.message, true); }
     };
 
@@ -490,17 +546,17 @@
       textEl.innerHTML = `
         <textarea style="width:100%;border:1px solid #ddd;padding:6px;font-family:inherit;font-size:13px;" id="edit-${commentId}">${current}</textarea>
         <div style="margin-top:6px;display:flex;gap:8px;">
-          <button class="btn-tiny edit" onclick="saveCommentEdit('${commentId}','${articleId}')">Guardar</button>
-          <button class="btn-tiny" onclick="renderCommentsGlobal('${articleId}')">Cancelar</button>
+          <button class="btn-tiny edit" onclick="saveCommentEdit('${commentId}','${articleId}')">Save</button>
+          <button class="btn-tiny" onclick="renderCommentsGlobal('${articleId}')">Cancel</button>
         </div>`;
     };
 
     window.renderCommentsGlobal = function(articleId) { renderComments(articleId); };
 
-    window.saveCommentEdit = function(commentId, articleId) {
+    window.saveCommentEdit = async function(commentId, articleId) {
       const val = document.getElementById(`edit-${commentId}`)?.value?.trim();
       if (!val) return;
-      try { editComment(commentId, val); renderComments(articleId); }
+      try { await editComment(commentId, val); }
       catch (err) { toast(err.message, true); }
     };
 
@@ -516,7 +572,7 @@
     // ── Helpers ───────────────────────────────────────────────
     function formatDate(ts) {
       if (!ts) return '—';
-      return new Date(ts).toLocaleDateString('es-ES', {year:'numeric',month:'long',day:'numeric'});
+      return new Date(ts).toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
     }
 
     function toast(msg, isErr = false) {

@@ -1,20 +1,21 @@
-/**
+﻿/**
  * interactions.js
- * Módulo de interacciones: clicks, navegación, tooltips de assets.
+ * MÃ³dulo de interacciones: clicks, navegaciÃ³n, tooltips de assets.
  */
 
 export const Interactions = (() => {
 
-  // Mapa de assets → rutas de navegación
+  // Mapa de assets â†’ rutas de navegaciÃ³n
   const ASSET_ROUTES = {
     'newspaper': './news/index.html',
+    'projects':  './projects/index.html',
     'polaroid':  './gallery/index.html',
     'mapa':      './manifesto/index.html',
     'tarjeta':   './about/index.html',
   };
 
   /**
-   * Registra todos los eventos de los assets internos.
+   * Registers all events for inner assets.
    * @param {NodeList|Array} assetEls - Elementos .asset-item
    * @param {Function} onNavigate - Callback(route) para navegar
    */
@@ -47,16 +48,16 @@ export const Interactions = (() => {
   }
 
   /**
-   * Feedback visual de navegación.
+   * Feedback visual de navegaciÃ³n.
    * Navega a la ruta real con window.location.href.
    */
   function showNavFeedback(label, route) {
-    // Navegación real a la página
+    // NavegaciÃ³n real a la pÃ¡gina
     window.location.href = route;
   }
 
   /**
-   * Bind al contenedor de la carpeta (toggle abierto/cerrado).
+   * Binds to the folder container (open/close toggle).
    * @param {HTMLElement} container
    * @param {Function} onToggle - Callback() al hacer click
    */
@@ -65,10 +66,10 @@ export const Interactions = (() => {
       onToggle();
     });
 
-    // Accesibilidad: teclado
+    // Accessibility: keyboard
     container.setAttribute('tabindex', '0');
     container.setAttribute('role', 'button');
-    container.setAttribute('aria-label', 'Abrir archivo');
+    container.setAttribute('aria-label', 'Open archive');
     container.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -78,12 +79,12 @@ export const Interactions = (() => {
   }
 
   /**
-   * Actualiza aria-label de la carpeta según estado.
+   * Actualiza aria-label de la carpeta segÃºn estado.
    * @param {HTMLElement} container
    * @param {boolean} isOpen
    */
   function updateFolderAria(container, isOpen) {
-    container.setAttribute('aria-label', isOpen ? 'Cerrar archivo' : 'Abrir archivo');
+    container.setAttribute('aria-label', isOpen ? 'Close archive' : 'Open archive');
   }
 
   return { bindAssets, bindFolderToggle, updateFolderAria, showNavFeedback };

@@ -1,24 +1,10 @@
-/**
- * admin.js
- * Panel de administración: usuarios, roles, estadísticas.
- */
+﻿import { ref, get } from "firebase/database";
+import { db } from '../firebase-config.js';
+import { isAdmin } from './middleware/authGuard.js';
+import { getAllUsers, setUserRole, deleteUser as rmDeleteUser } from './role-manager.js';
 
-import {
-  collection, getDocs, query, orderBy, where, getCountFromServer,
-} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-
-import { db }            from './firebase-config.js';
-import { waitForAuth }   from './auth.js';
-import { setUserRole, getAllUsers } from './role-manager.js';
-import { isAdmin }       from './permissions.js';
-
-/**
- * Carga todos los usuarios y los renderiza en la tabla.
- * @param {string} searchTerm - Filtro por nombre o email
- * @returns {Promise<Array>}
- */
 export async function loadUsers(searchTerm = '') {
-  if (!isAdmin()) throw new Error('Acceso denegado');
+  if (!isAdmin()) throw new Error('Access denied');
   const users = await getAllUsers();
 
   if (!searchTerm) return users;
@@ -30,38 +16,31 @@ export async function loadUsers(searchTerm = '') {
   );
 }
 
-/**
- * Actualiza el rol de un usuario y refresca la UI.
- * @param {string} uid
- * @param {string} newRole
- */
 export async function updateUserRole(uid, newRole) {
   await setUserRole(uid, newRole);
 }
 
-/**
- * Estadísticas básicas para el panel.
- * @returns {Promise<{totalUsers, admins, journalists, users, totalArticles, totalComments}>}
- */
-export async function getStats() {
-  if (!isAdmin()) throw new Error('Acceso denegado');
+export async function deleteUser(uid) {
+  await rmDeleteUser(uid);
+}
 
-  const [
-    allUsers,
-    articlesSnap,
-    commentsSnap,
-  ] = await Promise.all([
-    getAllUsers(),
-    getCountFromServer(collection(db, 'newspaper_pages')),
-    getCountFromServer(collection(db, 'comments')),
-  ]);
+export async function getStats() {
+  if (!isAdmin()) throw new Error('Access denied');
+
+  const allUsers = await getAllUsers();
+
+  const articlesSnap = await get(ref(db, 'newspaper_pages'));
+  const commentsSnap = await get(ref(db, 'comments'));
+
+  const articlesCount = articlesSnap.exists() ? Object.keys(articlesSnap.val()).length : 0;
+  const commentsCount = commentsSnap.exists() ? Object.keys(commentsSnap.val()).length : 0;
 
   return {
     totalUsers:     allUsers.length,
     admins:         allUsers.filter(u => u.role === 'admin').length,
     journalists:    allUsers.filter(u => u.role === 'journalist').length,
     regularUsers:   allUsers.filter(u => u.role === 'user').length,
-    totalArticles:  articlesSnap.data().count,
-    totalComments:  commentsSnap.data().count,
+    totalArticles:  articlesCount,
+    totalComments:  commentsCount,
   };
 }

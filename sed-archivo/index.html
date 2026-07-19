@@ -1,12 +1,21 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SED — Archivo Central</title>
+  <title>SED — Central Archive</title>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js"
+    }
+  }
+  </script>
 </head>
 <body>
 
@@ -15,9 +24,9 @@
   ═══════════════════════════════════════════ -->
   <div class="auth-area">
     <span id="user-status"></span>
-    <button class="btn-auth" id="btn-login">Entrar</button>
-    <button class="btn-auth primary" id="btn-register">Registrarse</button>
-    <button class="btn-auth" id="btn-logout" style="display:none">Salir</button>
+    <button class="btn-auth" id="btn-login">Login</button>
+    <button class="btn-auth primary" id="btn-register">Register</button>
+    <button class="btn-auth" id="btn-logout" style="display:none">Logout</button>
   </div>
 
   <!-- ═══════════════════════════════════════════
@@ -28,16 +37,16 @@
     <!-- FOLDER CONTAINER -->
     <div id="folder-container">
 
-      <!-- Imagen de la carpeta (cerrada por defecto) -->
-      <!-- Reemplaza src con la ruta real de tus imágenes -->
+      <!-- Folder image (closed by default) -->
+      <!-- Replace src with the actual path to your images -->
       <img
         id="folder"
         src="assets/CarpetaCerrada.png"
-        alt="Carpeta de archivo"
+        alt="File folder"
         onerror="this.style.display='none'; document.getElementById('folder-placeholder').style.display='flex';"
       />
 
-      <!-- Placeholder SVG (visible si no hay imagen) -->
+      <!-- Placeholder SVG (visible if no image) -->
       <div id="folder-placeholder" style="
         display: none;
         position: absolute;
@@ -51,33 +60,33 @@
         gap: 12px;
       ">
         <svg width="120" height="90" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Carpeta base -->
+          <!-- Folder base -->
           <rect x="2" y="20" width="116" height="68" rx="2" fill="#c8a96e" stroke="#8b6914" stroke-width="1.5"/>
-          <!-- Tab de carpeta -->
+          <!-- Folder tab -->
           <path d="M2 20 L2 12 Q2 10 4 10 L38 10 Q44 10 46 16 L50 20Z" fill="#b8994e" stroke="#8b6914" stroke-width="1.5"/>
-          <!-- Líneas de archivo -->
+          <!-- File lines -->
           <line x1="20" y1="44" x2="100" y2="44" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
           <line x1="20" y1="56" x2="100" y2="56" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
           <line x1="20" y1="68" x2="100" y2="68" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
-          <!-- Etiqueta -->
+          <!-- Label -->
           <rect x="30" y="30" width="60" height="8" rx="1" fill="#f5f0e8" opacity="0.7"/>
-          <text x="60" y="37" text-anchor="middle" font-family="Courier Prime, monospace" font-size="5" fill="#8b6914">ARCHIVO · SED</text>
+          <text x="60" y="37" text-anchor="middle" font-family="Courier Prime, monospace" font-size="5" fill="#8b6914">ARCHIVE · SED</text>
         </svg>
         <div style="font-family: 'Courier Prime', monospace; font-size: 11px; letter-spacing: 0.15em; color: #8b6914; text-transform: uppercase; opacity: 0.7;">
-          Haz click para abrir
+          Click to open
         </div>
       </div>
 
-      <!-- ASSETS CONTAINER (visible al abrir carpeta) -->
+      <!-- ASSETS CONTAINER (visible when folder is open) -->
       <div id="assets-container">
 
-        <!-- ── Periódico → /news ── -->
+        <!-- ── Newspaper → /news ── -->
         <div class="asset-item asset--newspaper"
              data-asset="newspaper"
              data-label="SED Daily">
           <img
             src="assets/PeriodicoCerrado.png"
-            alt="Periódico SED Daily"
+            alt="SED Daily newspaper"
             onerror="this.parentElement.innerHTML = createAssetPlaceholder('📰', 'SED Daily');"
           />
           <!-- Placeholder inline -->
@@ -90,43 +99,58 @@
           </div>
         </div>
 
+        <!-- ── Projects → /projects ── -->
+        <div class="asset-item asset--projects"
+             data-asset="projects"
+             data-label="Projects">
+          <img
+            src="assets/projects.png"
+            alt="Projects"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="asset-placeholder" style="width:80px; height:80px; display:none; border-radius:2px;">
+            <span style="font-size:24px">📁</span>
+            <span>Projects</span>
+          </div>
+        </div>
+
         <!-- ── Polaroid → /gallery ── -->
         <div class="asset-item asset--polaroid"
              data-asset="polaroid"
-             data-label="Galería">
+             data-label="Gallery">
           <img
             src="assets/FotosPolaroid.png"
-            alt="Fotos Polaroid"
+            alt="Polaroid photos"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
           <div class="asset-placeholder" style="width:80px; height:92px; display:none; background:#f5f0e8; border:3px solid white; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
             <span style="font-size:24px">📸</span>
-            <span>Galería</span>
+            <span>Gallery</span>
           </div>
         </div>
 
-        <!-- ── Mapa → /manifesto ── -->
+        <!-- ── Map → /manifesto ── -->
         <div class="asset-item asset--mapa"
              data-asset="mapa"
-             data-label="Manifiesto">
+             data-label="Manifesto">
           <img
             src="assets/MapaMundo.png"
-            alt="Mapa del mundo"
+            alt="World map"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
           <div class="asset-placeholder" style="width:95px; height:80px; display:none; border-radius:2px;">
             <span style="font-size:24px">🗺</span>
-            <span>Manifiesto</span>
+            <span>Manifesto</span>
           </div>
         </div>
 
-        <!-- ── Sobre → /about ── -->
+        <!-- ── Envelope → /about ── -->
         <div class="asset-item asset--sobre"
              data-asset="sobre"
              data-label="About">
           <img
             src="assets/Sobre.png"
-            alt="Sobre cerrado"
+            alt="Closed envelope"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
           <div class="asset-placeholder" style="width:76px; height:60px; display:none; border-radius:1px;">
@@ -135,59 +159,81 @@
           </div>
         </div>
 
-        <!-- ── Tarjeta → /about ── -->
+        <!-- ── Card → /about ── -->
         <div class="asset-item asset--tarjeta"
              data-asset="tarjeta"
-             data-label="Equipo">
+             data-label="Team">
           <img
             src="assets/TarjetaEquipo.png"
-            alt="Tarjeta de equipo"
+            alt="Team card"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
           <div class="asset-placeholder" style="width:68px; height:46px; display:none; border-radius:1px;">
             <span style="font-size:16px">🪪</span>
-            <span>Equipo</span>
+            <span>Team</span>
           </div>
         </div>
 
       </div><!-- /#assets-container -->
     </div><!-- /#folder-container -->
 
-    <!-- INSTRUCCIÓN -->
+    <!-- INSTRUCTION -->
     <p class="instruction" id="instruction">
-      click para abrir el archivo
+      click to open the archive
     </p>
 
   </main>
 
   <!-- ═══════════════════════════════════════════
+       LEFT DECORATION
+  ═══════════════════════════════════════════ -->
+  <div class="left-deco" aria-hidden="true">
+    <img class="left-deco__logo" src="assets/SED full.png" alt="" />
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       RIGHT CTA
+  ═══════════════════════════════════════════ -->
+  <div class="right-cta" aria-hidden="true">
+    <div class="right-cta__title">THE<br>ARCHIVES</div>
+    <div class="right-cta__line"></div>
+    <svg class="right-cta__arrow" viewBox="0 0 140 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 55 C 30 52, 50 48, 70 40 C 90 32, 110 22, 125 15 C 128 13, 130 12, 128 14 C 126 16, 120 12, 125 15"
+            stroke="#66586D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M115 12 C 120 8, 130 10, 128 14" stroke="#66586D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M118 18 C 116 14, 126 8, 130 14" stroke="#66586D" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="right-cta__explore">Explore</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
        FOOTER
   ═══════════════════════════════════════════ -->
   <footer class="site-footer">
-    <span class="footer-rule">© SED — Todos los derechos reservados</span>
-    <span class="footer-rule">Archivo Documental · Acceso Restringido</span>
+    <span class="footer-rule">© SED — All rights reserved</span>
+    <span class="footer-rule">Documentary Archive · Restricted Access</span>
   </footer>
 
   <!-- ═══════════════════════════════════════════
        ADMIN LINK
   ═══════════════════════════════════════════ -->
-  <div class="admin-link" id="admin-link">
-    ✦ Editar periódico
+  <div class="admin-link" id="admin-link" role="button" tabindex="0" aria-label="Director's Menu">
+    ✦ Director's Menu
   </div>
 
   <!-- ═══════════════════════════════════════════
-       NOTIFICACIÓN TOAST
+       NOTIFICATION TOAST
   ═══════════════════════════════════════════ -->
   <div class="notification" id="notification"></div>
 
   <!-- ═══════════════════════════════════════════
        MODAL — LOGIN
   ═══════════════════════════════════════════ -->
-  <div class="modal-overlay" id="modal-login" role="dialog" aria-modal="true" aria-label="Iniciar sesión">
+  <div class="modal-overlay" id="modal-login" role="dialog" aria-modal="true" aria-label="Sign in">
     <div class="modal-box">
-      <button class="modal-close" aria-label="Cerrar">×</button>
-      <h2 class="modal-title">Acceso al Archivo</h2>
-      <p class="modal-subtitle">Credenciales requeridas</p>
+      <button class="modal-close" aria-label="Close">×</button>
+      <h2 class="modal-title">Archive Access</h2>
+      <p class="modal-subtitle">Required credentials</p>
 
       <form id="form-login" novalidate>
         <div class="form-group">
@@ -197,12 +243,12 @@
             type="email"
             id="login-email"
             autocomplete="email"
-            placeholder="correo@ejemplo.com"
+            placeholder="email@example.com"
             required
           />
         </div>
         <div class="form-group">
-          <label class="form-label" for="login-password">Contraseña</label>
+          <label class="form-label" for="login-password">Password</label>
           <input
             class="form-input"
             type="password"
@@ -213,11 +259,21 @@
           />
         </div>
         <div class="form-error" id="login-error"></div>
-        <button class="btn-submit" type="submit">Entrar</button>
+        <button class="btn-submit" type="submit">Login</button>
       </form>
 
+      <div class="divider"><span>or</span></div>
+      <button class="btn-google" id="btn-google-login">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+
+      <p class="form-switch" style="margin-top:12px;">
+        <a id="switch-to-forgot" style="font-size:9px;opacity:0.6;">Forgot password?</a>
+      </p>
+
       <p class="form-switch">
-        ¿Primera vez? <a id="switch-to-register">Identificarse</a>
+        First time? <a id="switch-to-register">Register</a>
       </p>
     </div>
   </div>
@@ -225,65 +281,137 @@
   <!-- ═══════════════════════════════════════════
        MODAL — REGISTER
   ═══════════════════════════════════════════ -->
-  <div class="modal-overlay" id="modal-register" role="dialog" aria-modal="true" aria-label="Registrarse">
+  <div class="modal-overlay" id="modal-register" role="dialog" aria-modal="true" aria-label="Register">
     <div class="modal-box">
-      <button class="modal-close" aria-label="Cerrar">×</button>
-      <h2 class="modal-title">Identificarse</h2>
-      <p class="modal-subtitle">¿Cómo te llamas?</p>
+      <button class="modal-close" aria-label="Close">×</button>
+      <h2 class="modal-title">Register</h2>
+      <p class="modal-subtitle">Create your access credentials</p>
 
       <form id="form-register" novalidate>
         <div class="form-group">
-          <label class="form-label" for="reg-name">Nombre</label>
+          <label class="form-label" for="reg-name">Name</label>
           <input
             class="form-input"
             type="text"
             id="reg-name"
             autocomplete="name"
-            placeholder="Tu nombre"
+            placeholder="Your name"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email</label>
+          <input
+            class="form-input"
+            type="email"
+            id="reg-email"
+            autocomplete="email"
+            placeholder="email@example.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <input
+            class="form-input"
+            type="password"
+            id="reg-password"
+            autocomplete="new-password"
+            placeholder="Min 8 chars, upper, lower, number, symbol"
+            required
+            minlength="8"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password2">Confirm password</label>
+          <input
+            class="form-input"
+            type="password"
+            id="reg-password2"
+            autocomplete="new-password"
+            placeholder="Repeat password"
             required
           />
         </div>
         <div class="form-error" id="reg-error"></div>
-        <button class="btn-submit" type="submit">Entrar al archivo</button>
+        <div class="form-success" id="reg-success"></div>
+        <button class="btn-submit" type="submit">Create account</button>
       </form>
+
+      <div class="divider"><span>or</span></div>
+      <button class="btn-google" id="btn-google-register">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign up with Google
+      </button>
     </div>
   </div>
 
   <!-- ═══════════════════════════════════════════
-       EDITOR DE PERIÓDICO
+       MODAL — FORGOT PASSWORD
   ═══════════════════════════════════════════ -->
-  <div class="editor-overlay" id="editor-overlay" role="dialog" aria-modal="true" aria-label="Editor del periódico">
+  <div class="modal-overlay" id="modal-forgot" role="dialog" aria-modal="true" aria-label="Reset password">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Close">×</button>
+      <h2 class="modal-title">Reset password</h2>
+      <p class="modal-subtitle">Enter your email to receive a reset link</p>
+
+      <form id="form-forgot" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="forgot-email">Email</label>
+          <input
+            class="form-input"
+            type="email"
+            id="forgot-email"
+            autocomplete="email"
+            placeholder="email@example.com"
+            required
+          />
+        </div>
+        <div class="form-error" id="forgot-error"></div>
+        <button class="btn-submit" type="submit">Send reset link</button>
+      </form>
+
+      <p class="form-switch">
+        Remember your password? <a id="switch-to-login-from-forgot">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       NEWSPAPER EDITOR
+  ═══════════════════════════════════════════ -->
+  <div class="editor-overlay" id="editor-overlay" role="dialog" aria-modal="true" aria-label="Newspaper editor">
     <div class="editor-box">
       <div class="editor-header">
         <div>
           <h2 class="modal-title">Editor — SED Daily</h2>
-          <p class="editor-meta" id="editor-meta">Cargando...</p>
+          <p class="editor-meta" id="editor-meta">Loading...</p>
         </div>
         <button class="modal-close" onclick="document.getElementById('editor-overlay').classList.remove('active')">×</button>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Titular</label>
+        <label class="form-label">Headline</label>
         <input
           class="editor-title-input"
           type="text"
           id="editor-title"
-          placeholder="Titular de la edición..."
+          placeholder="Edition headline..."
         />
       </div>
 
       <div class="form-group">
-        <label class="form-label">Cuerpo de la nota</label>
+        <label class="form-label">Body</label>
         <textarea
           class="editor-textarea"
           id="editor-content"
-          placeholder="Escribe aquí el contenido del periódico..."
+          placeholder="Write the newspaper content here..."
         ></textarea>
       </div>
 
       <div class="editor-actions">
-        <button class="btn-secondary" id="btn-editor-cancel">Cancelar</button>
-        <button class="btn-submit" id="btn-editor-save" style="width:auto; padding:10px 28px;">Publicar</button>
+        <button class="btn-secondary" id="btn-editor-cancel">Cancel</button>
+        <button class="btn-submit" id="btn-editor-save" style="width:auto; padding:10px 28px;">Publish</button>
       </div>
     </div>
   </div>
@@ -293,9 +421,9 @@
   ═══════════════════════════════════════════ -->
   <script type="module" src="js/main.js"></script>
 
-  <!-- Inline fallback para placeholders de assets -->
+  <!-- Inline fallback for asset placeholders -->
   <script>
-    // Activa placeholders cuando no hay imágenes reales
+    // Enables placeholders when no real images are available
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.asset-item img').forEach(img => {
         img.addEventListener('error', function() {
@@ -307,7 +435,7 @@
         });
       });
 
-      // Lo mismo para la carpeta principal
+      // Same for the main folder
       const folderImg = document.getElementById('folder');
       const folderPh  = document.getElementById('folder-placeholder');
       if (folderImg && folderPh) {

@@ -1,17 +1,17 @@
-/**
+﻿/**
  * animations.js
- * Módulo de animaciones para la carpeta interactiva.
- * Maneja: apertura, cierre y reveal de assets.
+ * MÃ³dulo de animaciones para la carpeta interactiva.
+ * Handles: opening, closing, and revealing assets.
  */
 
 export const Animations = (() => {
 
   /**
-   * Anima la apertura de la carpeta.
+   * Animates the folder opening.
    * @param {HTMLElement} container - #folder-container
    * @param {HTMLImageElement} folderImg - #folder
-   * @param {string} openSrc - Ruta a CarpetaAbierta.png
-   * @returns {Promise} - Resuelve al terminar la animación
+   * @param {string} openSrc - Path to CarpetaAbierta.png
+   * @returns {Promise} - Resuelve al terminar la animaciÃ³n
    */
   function openFolder(container, folderImg, openSrc) {
     return new Promise((resolve) => {
@@ -20,7 +20,7 @@ export const Animations = (() => {
       container.style.transform = `translateY(-12px) scale(1.04) rotateX(-6deg)`;
 
       setTimeout(() => {
-        // Cambiar imagen al punto medio de la animación
+        // Cambiar imagen al punto medio de la animaciÃ³n
         folderImg.src = openSrc;
 
         // Fase 2: asentar
@@ -36,10 +36,10 @@ export const Animations = (() => {
   }
 
   /**
-   * Anima el cierre de la carpeta.
+   * Animates the folder closing.
    * @param {HTMLElement} container
    * @param {HTMLImageElement} folderImg
-   * @param {string} closedSrc - Ruta a CarpetaCerrada.png
+   * @param {string} closedSrc - Path to CarpetaCerrada.png
    * @returns {Promise}
    */
   function closeFolder(container, folderImg, closedSrc) {
@@ -61,13 +61,13 @@ export const Animations = (() => {
   }
 
   /**
-   * Muestra los assets con animación de entrada escalonada.
+   * Muestra los assets con animaciÃ³n de entrada escalonada.
    * @param {HTMLElement} assetsContainer - #assets-container
    */
   function showAssets(assetsContainer) {
     assetsContainer.classList.add('visible');
 
-    // Limpiar la animación al terminar para que :hover pueda sobrescribir transform
+    // Limpiar la animaciÃ³n al terminar para que :hover pueda sobrescribir transform
     const assets = assetsContainer.querySelectorAll('.asset-item');
     assets.forEach(el => {
       const handler = () => {
@@ -96,7 +96,7 @@ export const Animations = (() => {
   }
 
   /**
-   * Anima un asset individual al hacer click (pequeño pulso).
+   * Anima un asset individual al hacer click (pequeÃ±o pulso).
    * @param {HTMLElement} assetEl
    */
   function pulseAsset(assetEl) {
@@ -110,7 +110,7 @@ export const Animations = (() => {
   }
 
   /**
-   * Animación de página inicial: fade-in suave.
+   * AnimaciÃ³n de pÃ¡gina inicial: fade-in suave.
    */
   function initEntrance() {
     document.body.style.opacity = '0';

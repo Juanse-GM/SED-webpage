@@ -63,8 +63,10 @@
       top: 20px;
       right: 28px;
       z-index: 100;
+      text-decoration: none;
+      color: inherit;
     }
-    .logo svg { width: 48px; height: 32px; }
+    .logo img { height: 32px; width: auto; }
 
     /* ── Page layout ── */
     .page {
@@ -196,23 +198,16 @@
 <body>
 
   <!-- Back arrow -->
-  <a class="back-link" href="../index.html" title="Volver al archivo">
+  <a class="back-link" href="../index.html?folder=open" title="Back to archive">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>
     </svg>
   </a>
 
   <!-- Logo top right -->
-  <div class="logo">
-    <svg viewBox="0 0 80 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- SED logo approximation -->
-      <circle cx="12" cy="12" r="6" fill="#2d5a52"/>
-      <circle cx="12" cy="28" r="6" fill="#2d5a52" opacity="0.6"/>
-      <rect x="26" y="6" width="28" height="6" rx="1" fill="#2d5a52"/>
-      <rect x="26" y="19" width="20" height="5" rx="1" fill="#2d5a52" opacity="0.7"/>
-      <rect x="26" y="31" width="28" height="6" rx="1" fill="#2d5a52"/>
-    </svg>
-  </div>
+  <a class="logo" href="../index.html">
+    <img src="../assets/SED logo.png" alt="SED" />
+  </a>
 
   <!-- Giant background letters spelling MANIFESTO -->
   <div class="giant-letters" aria-hidden="true">

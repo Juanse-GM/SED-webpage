@@ -1,10 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Perfil — SED Archive</title>
+  <title>Profile — SED Archive</title>
   <link rel="stylesheet" href="../css/auth.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js"
+    }
+  }
+  </script>
   <style>
     .profile-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--manila); }
     .profile-key { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sepia); opacity: 0.7; }
@@ -13,26 +22,31 @@
     .role-badge.admin { color: var(--rust); border-color: var(--rust); }
     .role-badge.journalist { color: var(--teal); border-color: var(--teal); }
     .role-badge.user { color: var(--sepia); border-color: var(--manila); }
-    .profile-actions { margin-top: 28px; display: flex; gap: 12px; }
+    .profile-actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
     .btn-secondary { padding: 10px 18px; background: none; border: 1px solid var(--sepia); color: var(--sepia); font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
     .btn-secondary:hover { background: var(--sepia); color: var(--cream); }
+    .verified-badge { display: inline-block; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 8px; border: 1px solid; margin-left: 8px; }
+    .verified-badge.yes { color: var(--teal); border-color: var(--teal); }
+    .verified-badge.no { color: var(--rust); border-color: var(--rust); }
   </style>
 </head>
 <body>
 
-  <a class="auth-back" href="../index.html">← Archivo</a>
+  <a class="auth-back" href="../index.html">← Archive</a>
 
   <div class="auth-card" style="width:520px;">
 
     <div class="auth-logo">
-      <div class="auth-logo-text">SED — Archivo Central</div>
+      <div class="auth-logo-text">SED — Central Archive</div>
     </div>
 
-    <h1 class="auth-title">Mi expediente</h1>
-    <p class="auth-subtitle">Perfil de usuario</p>
+    <h1 class="auth-title">My record</h1>
+    <p class="auth-subtitle">User profile</p>
+
+    <div class="auth-message" id="auth-message"></div>
 
     <div id="profile-content" style="margin-top: 24px;">
-      <p style="text-align:center; opacity:0.4; font-size:11px;">Cargando...</p>
+      <p style="text-align:center; opacity:0.4; font-size:11px;">Loading...</p>
     </div>
 
   </div>
@@ -41,6 +55,7 @@
     import { waitForAuth, logoutUser } from '../js/auth.js';
 
     const content = document.getElementById('profile-content');
+    const message = document.getElementById('auth-message');
 
     const profile = await waitForAuth();
     if (!profile) {
@@ -50,14 +65,14 @@
     function ts(t) {
       if (!t) return '—';
       const d = t.toDate ? t.toDate() : new Date(t);
-      return d.toLocaleDateString('es-ES', { year:'numeric', month:'long', day:'numeric' });
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     }
 
-    const roleLabel = { admin: 'Admin', journalist: 'Redactor', user: 'Lector' }[profile.role] || profile.role;
+    const roleLabel = { admin: 'Admin', journalist: 'Editor', user: 'Reader' }[profile.role] || profile.role;
 
     content.innerHTML = `
       <div class="profile-row">
-        <span class="profile-key">Nombre</span>
+        <span class="profile-key">Name</span>
         <span class="profile-val">${profile.name || '—'}</span>
       </div>
       <div class="profile-row">
@@ -65,31 +80,59 @@
         <span class="profile-val">${profile.email}</span>
       </div>
       <div class="profile-row">
-        <span class="profile-key">Rol</span>
+        <span class="profile-key">Verification</span>
+        <span class="profile-val">
+          ${profile.emailVerified
+            ? '<span class="verified-badge yes">Verified</span>'
+            : '<span class="verified-badge no">Not verified</span>'}
+        </span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">Role</span>
         <span class="profile-val">
           ${profile.role}
           <span class="role-badge ${profile.role}">${roleLabel}</span>
         </span>
       </div>
       <div class="profile-row">
-        <span class="profile-key">Miembro desde</span>
+        <span class="profile-key">Member since</span>
         <span class="profile-val">${ts(profile.createdAt)}</span>
       </div>
       <div class="profile-row" style="border-bottom:none;">
-        <span class="profile-key">Último acceso</span>
+        <span class="profile-key">Last access</span>
         <span class="profile-val">${ts(profile.lastLogin)}</span>
       </div>
       <div class="profile-actions">
-        <a class="btn-secondary" href="../index.html">← Archivo</a>
+        <a class="btn-secondary" href="../index.html">← Archive</a>
+        ${!profile.emailVerified && profile.email ? `<button class="btn-secondary" id="btn-verify">Verify email</button>` : ''}
         ${profile.role !== 'user' ? `<a class="btn-secondary" href="../news/editor.html">Editor</a>` : ''}
         ${profile.role === 'admin' ? `<a class="btn-secondary" href="../admin/index.html">Admin</a>` : ''}
-        <button class="btn-secondary" id="btn-logout">Cerrar sesión</button>
+        <button class="btn-secondary" id="btn-logout">Logout</button>
       </div>
     `;
 
     document.getElementById('btn-logout')?.addEventListener('click', async () => {
       await logoutUser();
       window.location.href = '../index.html';
+    });
+
+    document.getElementById('btn-verify')?.addEventListener('click', async () => {
+      const { sendVerificationEmail } = await import('../js/auth.js');
+      const btn = document.getElementById('btn-verify');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await sendVerificationEmail();
+        message.textContent = 'Verification email sent. Check your inbox.';
+        message.className = 'auth-message success visible';
+        btn.textContent = 'Email sent';
+      } catch (err) {
+        const { toFriendlyError } = await import('../js/utils/errors.js');
+        message.textContent = toFriendlyError(err).message;
+        message.className = 'auth-message error visible';
+        btn.disabled = false;
+        btn.textContent = 'Verify email';
+      }
     });
   </script>
 

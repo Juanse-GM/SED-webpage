@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "social-ecological-design-m"
+  },
+  "database": {
+    "rules": "database.rules.json"
+  }
+}

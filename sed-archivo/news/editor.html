@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,6 +7,15 @@
   <link rel="stylesheet" href="../css/editor.css" />
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js"
+    }
+  }
+  </script>
   <style>
     /* Image upload area */
     .images-zone {
@@ -72,7 +81,7 @@
   <div class="editor-page">
 
     <div class="editor-page-header">
-      <h1 id="editor-heading">Nuevo artículo</h1>
+      <h1 id="editor-heading">New article</h1>
       <span class="editor-meta-info" id="editor-author"></span>
     </div>
 
@@ -80,69 +89,65 @@
 
     <form class="editor-form" id="editor-form">
 
-      <!-- Título -->
+      <!-- Title -->
       <div>
-        <label class="ef-label" for="article-title">Título</label>
+        <label class="ef-label" for="article-title">Title</label>
         <input class="ef-input" type="text" id="article-title"
-               placeholder="Titular del artículo..." required />
+               placeholder="Article headline..." required />
       </div>
 
-      <!-- Descripción -->
+      <!-- Summary -->
       <div>
-        <label class="ef-label" for="article-summary">Descripción</label>
+        <label class="ef-label" for="article-summary">Summary</label>
         <textarea class="ef-textarea" id="article-summary"
-                  placeholder="Breve descripción (aparece en la lista de artículos)..."
+                  placeholder="Brief description (appears in the article list)..."
                   rows="3" required></textarea>
       </div>
 
-      <!-- Contenido -->
+      <!-- Content -->
       <div>
-        <label class="ef-label">Contenido</label>
+        <label class="ef-label">Content</label>
         <div class="quill-wrapper">
           <div id="editor-container"></div>
         </div>
       </div>
 
-      <!-- Imágenes -->
+      <!-- Images -->
       <div>
-        <label class="ef-label">Imágenes</label>
+        <label class="ef-label">Images</label>
         <div class="images-zone" id="images-zone" onclick="document.getElementById('img-input').click()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
             <polyline points="21 15 16 10 5 21"/>
           </svg>
-          <span class="images-zone-label">Haz click para subir imágenes</span>
-          <span class="images-zone-hint">PNG · JPG · WEBP · GIF — múltiples archivos permitidos</span>
+          <span class="images-zone-label">Click to upload images</span>
+          <span class="images-zone-hint">PNG · JPG · WEBP · GIF — multiple files allowed</span>
         </div>
         <input type="file" id="img-input" accept="image/*" multiple style="display:none" />
         <div class="images-preview" id="images-preview"></div>
       </div>
 
-      <!-- Publicar -->
+      <!-- Publish -->
       <div class="ef-checkbox-row">
         <input type="checkbox" id="article-published" checked />
-        <label for="article-published">Publicar inmediatamente (visible para todos)</label>
+        <label for="article-published">Publish immediately (visible to everyone)</label>
       </div>
 
-      <!-- Acciones -->
+      <!-- Actions -->
       <div class="editor-actions">
-        <a class="btn-cancel" href="index.html">Cancelar</a>
-        <button class="btn-publish" type="submit" id="btn-publish">Guardar artículo</button>
+        <a class="btn-cancel" href="index.html">Cancel</a>
+        <button class="btn-publish" type="submit" id="btn-publish">Save article</button>
       </div>
 
     </form>
   </div>
 
   <script type="module">
-    import { waitForAuth }    from '../js/auth.js';
-    import { isAdmin }        from '../js/permissions.js';
+    import { requireRole }    from '../js/middleware/authGuard.js';
     import { createArticle, updateArticle, getArticleById } from '../js/newspaper.js';
 
-    // ── Guard: solo admin ─────────────────────────────────────
-    const profile = await waitForAuth();
-    if (!profile || !isAdmin()) {
-      window.location.href = 'index.html';
-    }
+    const profile = await requireRole(['admin', 'journalist'], 'index.html');
+    if (!profile) { throw new Error('redirect'); }
 
     document.getElementById('editor-author').textContent =
       `${profile.name} · ${profile.role}`;
@@ -150,7 +155,7 @@
     // ── Quill ─────────────────────────────────────────────────
     const quill = new Quill('#editor-container', {
       theme: 'snow',
-      placeholder: 'Escribe el contenido del artículo...',
+      placeholder: 'Write the article content...',
       modules: {
         toolbar: [
           [{ header: [1, 2, 3, false] }],
@@ -200,7 +205,7 @@
       if (!imageData.length) { el.innerHTML = ''; return; }
       el.innerHTML = imageData.map((src, i) => `
         <div class="img-thumb">
-          <img src="${src}" alt="Imagen ${i + 1}" />
+          <img src="${src}" alt="Image ${i + 1}" />
           <button type="button" class="img-thumb-remove" onclick="removeImage(${i})">×</button>
         </div>`
       ).join('');
@@ -216,7 +221,7 @@
     if (editId) {
       const article = getArticleById(editId);
       if (article) {
-        document.getElementById('editor-heading').textContent  = 'Editar artículo';
+        document.getElementById('editor-heading').textContent  = 'Edit article';
         document.getElementById('article-title').value        = article.title;
         document.getElementById('article-summary').value      = article.summary;
         document.getElementById('article-published').checked  = article.published;
@@ -236,27 +241,27 @@
       const content   = quill.root.innerHTML.trim();
 
       if (!title || !summary || !content || content === '<p><br></p>') {
-        showMsg('Completa título, descripción y contenido.', true);
+        showMsg('Complete title, summary, and content.', true);
         return;
       }
 
       const btn = document.getElementById('btn-publish');
       btn.disabled    = true;
-      btn.textContent = 'Guardando...';
+      btn.textContent = 'Saving...';
 
       try {
         if (editId) {
           updateArticle(editId, { title, summary, content, images: imageData, published });
-          showMsg('Artículo actualizado');
+          showMsg('Article updated');
         } else {
           createArticle({ title, summary, content, images: imageData, published });
-          showMsg('Artículo publicado');
+          showMsg('Article published');
         }
         setTimeout(() => { window.location.href = 'index.html'; }, 1000);
       } catch (err) {
         showMsg(err.message, true);
         btn.disabled    = false;
-        btn.textContent = 'Guardar artículo';
+        btn.textContent = 'Save article';
       }
     });
 

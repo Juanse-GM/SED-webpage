@@ -1,68 +1,85 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Registro — SED Archive</title>
+  <title>Register — SED Archive</title>
   <link rel="stylesheet" href="../css/auth.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js"
+    }
+  }
+  </script>
 </head>
 <body>
 
-  <a class="auth-back" href="../index.html">← Archivo</a>
+  <a class="auth-back" href="../index.html">← Archive</a>
 
   <div class="auth-card">
 
     <div class="auth-logo">
-      <div class="auth-logo-text">SED — Archivo Central</div>
+      <div class="auth-logo-text">SED — Central Archive</div>
     </div>
 
-    <h1 class="auth-title">Nuevo expediente</h1>
-    <p class="auth-subtitle">Crear cuenta de acceso</p>
+    <h1 class="auth-title">New record</h1>
+    <p class="auth-subtitle">Create an access account</p>
 
     <div class="auth-message" id="auth-message"></div>
 
     <form id="form-register" novalidate>
       <div class="form-group">
-        <label class="form-label" for="name">Nombre</label>
+        <label class="form-label" for="name">Name</label>
         <input class="form-input" type="text" id="name"
-               autocomplete="name" placeholder="Tu nombre" required />
+               autocomplete="name" placeholder="Your name" required />
         <div class="form-error" id="err-name"></div>
       </div>
 
       <div class="form-group">
         <label class="form-label" for="email">Email</label>
         <input class="form-input" type="email" id="email"
-               autocomplete="email" placeholder="correo@ejemplo.com" required />
+               autocomplete="email" placeholder="email@example.com" required />
         <div class="form-error" id="err-email"></div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="password">Contraseña</label>
+        <label class="form-label" for="password">Password</label>
         <input class="form-input" type="password" id="password"
-               autocomplete="new-password" placeholder="Mínimo 6 caracteres" required minlength="6" />
+               autocomplete="new-password" placeholder="Minimum 8 characters" required minlength="8" />
         <div class="form-error" id="err-password"></div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="password2">Confirmar contraseña</label>
+        <label class="form-label" for="password2">Confirm password</label>
         <input class="form-input" type="password" id="password2"
-               autocomplete="new-password" placeholder="Repite la contraseña" required />
+               autocomplete="new-password" placeholder="Repeat password" required />
         <div class="form-error" id="err-password2"></div>
       </div>
 
       <button class="btn-primary" type="submit" id="btn-submit">
-        Crear cuenta
+        Create account
       </button>
     </form>
 
+    <div class="divider"><span>or</span></div>
+    <button class="btn-google" id="btn-google-register" type="button">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+      Sign up with Google
+    </button>
+
     <p class="auth-switch">
-      ¿Ya tienes cuenta? <a href="login.html">Iniciar sesión</a>
+      Already have an account? <a href="login.html">Sign in</a>
     </p>
 
   </div>
 
   <script type="module">
-    import { registerUser, waitForAuth } from '../js/auth.js';
+    import { registerFull, loginWithGoogle, waitForAuth, sendVerificationEmail } from '../js/auth.js';
+    import { toFriendlyError } from '../js/utils/errors.js';
+    import { validateEmail, validatePassword, validateUsername, validatePasswordMatch } from '../js/utils/validators.js';
 
     waitForAuth().then(profile => {
       if (profile) window.location.href = '../index.html';
@@ -71,9 +88,11 @@
     const form    = document.getElementById('form-register');
     const btn     = document.getElementById('btn-submit');
     const message = document.getElementById('auth-message');
+    let submitting = false;
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (submitting) return;
       clearErrors();
 
       const name      = document.getElementById('name').value.trim();
@@ -81,26 +100,40 @@
       const password  = document.getElementById('password').value;
       const password2 = document.getElementById('password2').value;
 
-      let valid = true;
-      if (!name)                            { showFieldError('err-name',      'Nombre requerido');          valid = false; }
-      if (!email)                           { showFieldError('err-email',     'Email requerido');           valid = false; }
-      if (password.length < 6)             { showFieldError('err-password',  'Mínimo 6 caracteres');       valid = false; }
-      if (password !== password2)           { showFieldError('err-password2', 'Las contraseñas no coinciden'); valid = false; }
-      if (!valid) return;
+      const nameResult = validateUsername(name);
+      if (!nameResult.valid) { showFieldError('err-name', nameResult.error); return; }
 
+      const emailResult = validateEmail(email);
+      if (!emailResult.valid) { showFieldError('err-email', emailResult.error); return; }
+
+      const passResult = validatePassword(password);
+      if (!passResult.valid) { showFieldError('err-password', passResult.error); return; }
+
+      const matchResult = validatePasswordMatch(password, password2);
+      if (!matchResult.valid) { showFieldError('err-password2', matchResult.error); return; }
+
+      submitting = true;
       btn.disabled    = true;
-      btn.textContent = 'Creando cuenta...';
+      btn.textContent = 'Creating account...';
 
       try {
-        await registerUser(name, email, password);
-        showMessage('Cuenta creada. Redirigiendo...', false);
-        setTimeout(() => { window.location.href = '../index.html'; }, 1200);
+        await registerFull(email, password, name);
+        showMessage('Account created! Check your email to verify your account.', false);
+        setTimeout(() => { window.location.href = '../index.html'; }, 2500);
       } catch (err) {
-        showMessage(friendlyError(err.code), true);
+        showMessage(toFriendlyError(err).message, true);
       } finally {
+        submitting = false;
         btn.disabled    = false;
-        btn.textContent = 'Crear cuenta';
+        btn.textContent = 'Create account';
       }
+    });
+
+    document.getElementById('btn-google-register')?.addEventListener('click', async () => {
+      try {
+        await loginWithGoogle();
+        window.location.href = '../index.html';
+      } catch (err) { showMessage(toFriendlyError(err).message, true); }
     });
 
     function showFieldError(id, msg) {
@@ -113,14 +146,6 @@
     function showMessage(msg, isError = false) {
       message.textContent = msg;
       message.className   = `auth-message ${isError ? 'error' : 'success'} visible`;
-    }
-    function friendlyError(code) {
-      const map = {
-        'auth/email-already-in-use': 'Ya existe una cuenta con ese email',
-        'auth/invalid-email':        'Email inválido',
-        'auth/weak-password':        'Contraseña demasiado débil',
-      };
-      return map[code] || 'Error al registrarse';
     }
   </script>
 

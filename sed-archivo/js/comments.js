@@ -1,57 +1,65 @@
-/**
- * comments.js
- * Sistema de comentarios por artículo.
- * Almacenamiento: localStorage (sin base de datos).
- */
+﻿import { ref, get, push, update, remove, onValue, query, orderByChild, equalTo } from "firebase/database";
+import { db } from '../firebase-config.js';
+import { getCurrentProfile } from './middleware/authGuard.js';
 
-import { getCurrentUser } from './auth.js';
+let _currentUnsub = null;
 
-const KEY = 'sed_comments';
-
-function _getAll() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-  catch { return []; }
+export function watchComments(articleId, callback) {
+  if (_currentUnsub) { _currentUnsub(); _currentUnsub = null; }
+  const q = query(ref(db, 'comments'), orderByChild('articleId'), equalTo(articleId));
+  const unsub = onValue(q, (snap) => {
+    const list = [];
+    snap.forEach(child => {
+      list.push({ id: child.key, ...child.val() });
+    });
+    list.sort((a, b) => a.createdAt?.localeCompare(b.createdAt));
+    callback(list);
+  });
+  _currentUnsub = unsub;
+  return unsub;
 }
 
-function _saveAll(list) {
-  localStorage.setItem(KEY, JSON.stringify(list));
+export function unwatchComments() {
+  if (_currentUnsub) { _currentUnsub(); _currentUnsub = null; }
 }
 
-export function addComment(articleId, content) {
-  const me = getCurrentUser();
-  if (!me) throw new Error('Debes identificarte para comentar');
+export async function addComment(articleId, content) {
+  const me = getCurrentProfile();
+  if (!me) throw new Error('You must log in to comment');
   const trimmed = content?.trim();
-  if (!trimmed) throw new Error('El comentario no puede estar vacío');
+  if (!trimmed) throw new Error('Comment cannot be empty');
 
-  const comment = {
-    id:        String(Date.now()),
+  await push(ref(db, 'comments'), {
     articleId,
-    userUid:   me.name,
+    userUid:   me.uid,
     userName:  me.name,
     content:   trimmed,
     createdAt: new Date().toISOString(),
-  };
-  const list = _getAll();
-  list.push(comment);
-  _saveAll(list);
-  return comment;
+  });
 }
 
-export function editComment(commentId, newContent) {
-  const list = _getAll();
-  const idx  = list.findIndex(c => c.id === commentId);
-  if (idx === -1) throw new Error('Comentario no encontrado');
-  list[idx].content   = newContent.trim();
-  list[idx].updatedAt = new Date().toISOString();
-  _saveAll(list);
+export async function editComment(commentId, newContent) {
+  const me = getCurrentProfile();
+  if (!me) throw new Error('You must log in to comment');
+  const trimmed = newContent?.trim();
+  if (!trimmed) throw new Error('Comment cannot be empty');
+
+  await update(ref(db, `comments/${commentId}`), {
+    content:   trimmed,
+    updatedAt: new Date().toISOString(),
+  });
 }
 
-export function deleteComment(commentId) {
-  _saveAll(_getAll().filter(c => c.id !== commentId));
+export async function deleteComment(commentId) {
+  await remove(ref(db, `comments/${commentId}`));
 }
 
-export function getComments(articleId) {
-  return _getAll()
-    .filter(c => c.articleId === articleId)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+export async function getComments(articleId) {
+  const snap = await get(ref(db, 'comments'));
+  if (!snap.exists()) return [];
+  const data = snap.val();
+  return Object.entries(data)
+    .filter(([, c]) => c.articleId === articleId)
+    .map(([id, c]) => ({ id, ...c }))
+    .sort((a, b) => a.createdAt?.localeCompare(b.createdAt));
 }
