@@ -7,7 +7,7 @@ import {
 
 import { db } from '../../firebase-config.js';
 import { assert } from '../utils/errors.js';
-import { validateUsername, sanitizeString } from '../utils/validators.js';
+import { sanitizeString } from '../utils/validators.js';
 
 const USERS_PATH = 'users';
 

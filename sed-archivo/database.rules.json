@@ -16,6 +16,15 @@
         ".validate": "newData.hasChildren(['title', 'content', 'authorUid'])"
       }
     },
+    "projects": {
+      ".read": "true",
+      ".write": "auth.uid !== null && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/role').val() === 'journalist')",
+      "$personName": {
+        "$projectId": {
+          ".validate": "newData.hasChildren(['title', 'personName', 'authorUid'])"
+        }
+      }
+    },
     "comments": {
       ".read": "true",
       ".indexOn": ["articleId"],

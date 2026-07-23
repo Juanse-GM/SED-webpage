@@ -69,13 +69,14 @@ body {
  
 .btn-auth {
   font-family: 'Courier Prime', monospace;
-  font-size: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 6px 14px;
-  border: 1px solid var(--sepia);
+  border: 1px solid #6d5310;
   background: transparent;
-  color: var(--sepia);
+  color: #6d5310;
   cursor: pointer;
   transition: all 0.2s ease;
   opacity: 0.7;
@@ -206,10 +207,11 @@ body {
   left: 50%;
   transform: translateX(-50%);
   font-family: 'Courier Prime', monospace;
-  font-size: 9px;
+  font-size: 10.35px;
+  font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--sepia);
+  color: #6d5310;
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s ease;
@@ -389,10 +391,11 @@ body {
 .instruction {
   margin-top: 32px;
   font-family: 'Courier Prime', monospace;
-  font-size: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--sepia);
+  color: #6d5310;
   opacity: 0.45;
   transition: opacity 0.5s ease;
   text-align: center;
@@ -418,10 +421,11 @@ body {
  
 .footer-rule {
   font-family: 'Courier Prime', monospace;
-  font-size: 9px;
+  font-size: 10.35px;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--sepia);
+  color: #6d5310;
   opacity: 0.35;
 }
  
@@ -527,6 +531,11 @@ body {
   border-color: var(--ink);
   border-bottom-color: var(--ink);
 }
+
+.pw-wrap { position: relative; }
+.pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; opacity: 0.4; transition: opacity 0.2s; }
+.pw-toggle:hover { opacity: 0.8; }
+.pw-toggle svg { width: 16px; height: 16px; display: block; }
  
 .form-error {
   font-family: 'Courier Prime', monospace;
@@ -786,21 +795,22 @@ body {
 /* === ADMIN PANEL ACCESS === */
 .admin-link {
   position: fixed;
-  bottom: calc(18px + 10vh);
+  bottom: calc(18px + 5vh);
   right: 40px;
   font-family: 'Courier Prime', monospace;
-  font-size: 12px;
+  font-size: 13.8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--sepia);
+  color: #6d5310;
   opacity: 0.55;
   cursor: pointer;
   transition: opacity 0.2s;
   display: none;
   padding: 10px 20px;
-  border: 1.5px solid rgba(139, 105, 20, 0.6);
+  border: 2.5px solid rgba(139, 105, 20, 0.6);
   border-radius: 3px;
   background: rgba(245, 240, 232, 0.75);
+  font-weight: 700;
 }
 
 .admin-link:hover { opacity: 0.9; border-color: var(--sepia); }
@@ -847,7 +857,6 @@ body {
   .asset--sobre     { width: 68.2px; height: 50.6px; }
   .asset--tarjeta   { width: 59.4px; height: 39.6px; }
  
-  .site-header { padding: 14px 20px; }
   .auth-area { top: 14px; right: 20px; }
   .modal-box { padding: 30px 24px; }
   .editor-box { padding: 24px 20px; }

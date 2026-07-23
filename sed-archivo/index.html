@@ -198,11 +198,11 @@
     <div class="right-cta__title">THE<br>ARCHIVES</div>
     <div class="right-cta__line"></div>
     <svg class="right-cta__arrow" viewBox="0 0 140 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M10 55 C 30 52, 50 48, 70 40 C 90 32, 110 22, 125 15 C 128 13, 130 12, 128 14 C 126 16, 120 12, 125 15"
+      <path d="M 125 8 C 95 12, 50 26, 12 44"
             stroke="#66586D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <path d="M115 12 C 120 8, 130 10, 128 14" stroke="#66586D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <path d="M118 18 C 116 14, 126 8, 130 14" stroke="#66586D" stroke-width="2" stroke-linecap="round" fill="none"/>
-    </svg>
+      <path d="M 18 30 L 10 45" stroke="#66586D" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 18 53 L 10 45" stroke="#66586D" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
     <div class="right-cta__explore">Explore</div>
   </div>
 
@@ -249,14 +249,19 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="login-password">Password</label>
-          <input
-            class="form-input"
-            type="password"
-            id="login-password"
-            autocomplete="current-password"
-            placeholder="••••••••"
-            required
-          />
+          <div class="pw-wrap">
+            <input
+              class="form-input"
+              type="password"
+              id="login-password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+            />
+            <button type="button" class="pw-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <div class="form-error" id="login-error"></div>
         <button class="btn-submit" type="submit">Login</button>
@@ -312,26 +317,36 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-password">Password</label>
-          <input
-            class="form-input"
-            type="password"
-            id="reg-password"
-            autocomplete="new-password"
-            placeholder="Min 8 chars, upper, lower, number, symbol"
-            required
-            minlength="8"
-          />
+          <div class="pw-wrap">
+            <input
+              class="form-input"
+              type="password"
+              id="reg-password"
+              autocomplete="new-password"
+              placeholder="Min 8 chars, upper, lower, number, symbol"
+              required
+              minlength="8"
+            />
+            <button type="button" class="pw-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-password2">Confirm password</label>
-          <input
-            class="form-input"
-            type="password"
-            id="reg-password2"
-            autocomplete="new-password"
-            placeholder="Repeat password"
-            required
-          />
+          <div class="pw-wrap">
+            <input
+              class="form-input"
+              type="password"
+              id="reg-password2"
+              autocomplete="new-password"
+              placeholder="Repeat password"
+              required
+            />
+            <button type="button" class="pw-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <div class="form-error" id="reg-error"></div>
         <div class="form-success" id="reg-success"></div>
@@ -444,6 +459,18 @@
           folderPh.style.display  = 'flex';
         });
       }
+    });
+  </script>
+
+  <script>
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('.pw-toggle');
+      if (!btn) return;
+      var input = btn.parentElement.querySelector('input');
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
   </script>
 

@@ -1,5 +1,4 @@
 const EMAIL_REGEX     = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_REGEX  = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+={}[\]|:;"'<>,.?/~`]).{8,}$/;
 const USERNAME_REGEX  = /^[a-zA-Z0-9À-ÿ\s'-]{2,50}$/;
 
 export function validateEmail(email) {

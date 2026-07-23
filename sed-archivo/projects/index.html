@@ -4,134 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects — SED Collective</title>
+  <link rel="stylesheet" href="../css/book.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Bebas+Neue&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --white: #ffffff;
-      --off-white: #f7f6f3;
-      --light-gray: #e8e6e0;
-      --gray: #d0cdc8;
-      --text-dark: #1a1a1a;
-      --text-mid: #4a4a4a;
-      --text-light: #888;
-      --taupe: #B5AC9A;
-      --teal: #2d5a52;
-      --font-body: 'DM Sans', sans-serif;
-      --font-display: 'Bebas Neue', sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--off-white);
-      color: var(--text-dark);
-      font-family: var(--font-body);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* ── Back link ── */
-    .back-link {
-      position: fixed;
-      top: 28px;
-      left: 32px;
-      z-index: 200;
-      opacity: 0.45;
-      transition: opacity 0.2s;
-      text-decoration: none;
-      color: var(--text-dark);
-    }
-    .back-link:hover { opacity: 1; }
-    .back-link svg { width: 22px; height: 22px; }
-
-    /* ── Logo ── */
-    .logo {
-      position: fixed;
-      top: 18px;
-      right: 28px;
-      z-index: 200;
-      text-decoration: none;
-      color: inherit;
-    }
-    .logo img { height: 32px; width: auto; }
-
-    /* ── Page layout ── */
-    .page {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 120px 48px 100px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      min-height: 100vh;
-    }
-
-    /* ── Title ── */
-    .projects-title {
-      font-family: var(--font-display);
-      font-size: clamp(80px, 12vw, 180px);
-      line-height: 0.85;
-      color: var(--taupe);
-      letter-spacing: 4px;
-      margin-bottom: 40px;
-    }
-
-    /* ── Subtitle ── */
-    .projects-subtitle {
-      max-width: 620px;
-      font-family: var(--font-body);
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1.7;
-      color: var(--text-mid);
-      margin-bottom: 80px;
-    }
-
-    /* ── Divider line ── */
-    .projects-divider {
-      width: 180px;
-      height: 1px;
-      background: var(--gray);
-      margin-bottom: 80px;
-    }
-
-    /* ── Add project button (admin/journalist only) ── */
-    .add-project-btn {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 24px;
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--teal);
-      background: transparent;
-      border: 1.5px solid var(--teal);
-      border-radius: 3px;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-    .add-project-btn:hover {
-      background: var(--teal);
-      color: var(--white);
-    }
-    .add-project-btn.visible {
-      display: inline-flex;
-    }
-
-    /* ── Responsive ── */
-    @media (max-width: 768px) {
-      .page { padding: 100px 24px 60px; }
-      .projects-title { font-size: 60px; }
-      .projects-subtitle { font-size: 14px; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=Bebas+Neue&display=swap" rel="stylesheet" />
   <script type="importmap">
   {
     "imports": {
@@ -157,35 +33,716 @@
     <img src="../assets/SED logo.png" alt="SED" />
   </a>
 
+  <!-- Auth bar -->
+  <div class="projects-auth" id="projects-auth">
+    <span class="user-chip" id="user-chip"></span>
+    <button class="btn-sm" id="btn-login">Login</button>
+    <button class="btn-sm primary" id="btn-register">Register</button>
+    <button class="btn-sm danger" id="btn-logout" style="display:none">Logout</button>
+  </div>
+
   <main class="page">
     <h1 class="projects-title">PROJECTS</h1>
 
-    <p class="projects-subtitle">
-      Here our emerging ideas, born with the purpose of develop and embody the knowledge,
-      experiences, and personal growth that resonate with our interests, context, aspirations,
-      and the cultural or societal arena where we hope to make a meaningful impact.
-    </p>
+    <!-- Book area -->
+    <div class="book-area">
+      <!-- Left arrow -->
+      <button class="nav-arrow hidden" id="arrow-left" title="Previous project">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 8 L12 18 L22 28"/>
+        </svg>
+      </button>
 
-    <div class="projects-divider"></div>
+      <!-- Book -->
+      <div class="book-container" id="book-container">
+        <img class="book-image" id="book-image" src="../assets/Libreta.png" alt="Open notebook"
+             onerror="this.style.background='var(--light-gray)'; this.alt='';" />
+        <div class="book-content" id="book-content">
+          <div class="book-empty" id="book-empty">
+            Select a team member below to view their projects
+          </div>
+        </div>
+      </div>
 
-    <button class="add-project-btn" id="add-project-btn">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <!-- Right arrow -->
+      <button class="nav-arrow hidden" id="arrow-right" title="Next project">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 8 L24 18 L14 28"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Page indicator -->
+    <div class="page-indicator" id="page-indicator"></div>
+  </main>
+
+  <!-- Edit button (admin/journalist) — fixed bottom-right -->
+  <div class="edit-bar" id="edit-bar">
+    <button class="btn-new-fab" id="btn-new-project">
+      <svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <line x1="7" y1="1" x2="7" y2="13"/>
         <line x1="1" y1="7" x2="13" y2="7"/>
       </svg>
-      New Project
+      New project
     </button>
-  </main>
+  </div>
+
+  <!-- Team footer -->
+  <footer class="team-footer">
+    <div class="team-names" id="team-names"></div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ═══ MODAL — EDITOR ═══ -->
+  <div class="editor-overlay" id="editor-overlay">
+    <div class="editor-box">
+      <div class="editor-header">
+        <div>
+          <h2 id="editor-heading">New Project</h2>
+          <div class="editor-meta" id="editor-meta"></div>
+        </div>
+        <button class="editor-close" id="editor-close">&times;</button>
+      </div>
+
+      <div class="editor-body">
+        <!-- Person selector -->
+        <div class="ef-group">
+          <label class="ef-label" for="proj-person">Team member</label>
+          <select class="ef-select" id="proj-person"></select>
+        </div>
+
+        <!-- Title -->
+        <div class="ef-group">
+          <label class="ef-label" for="proj-title">Project title</label>
+          <input class="ef-input" type="text" id="proj-title" placeholder="Project name..." />
+        </div>
+
+        <!-- Book preview -->
+        <div class="editor-book-preview" id="editor-preview">
+          <img class="bg" src="../assets/Libreta.png" alt="" />
+        </div>
+
+        <!-- Add element buttons -->
+        <div class="editor-add-bar">
+          <button class="btn-add-el" id="btn-add-text" type="button">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 3h10M2 7h7M2 11h10"/></svg>
+            Add text
+          </button>
+          <button class="btn-add-el" id="btn-add-image" type="button">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1.5" y="1.5" width="11" height="11" rx="1.5"/><circle cx="5" cy="5" r="1"/>
+              <polyline points="13 9 9.5 5.5 2 13"/>
+            </svg>
+            Add image
+          </button>
+          <input type="file" id="editor-img-input" accept="image/*" style="display:none" />
+        </div>
+
+        <!-- Element properties -->
+        <div class="el-props" id="el-props">
+          <div class="el-props-title">Element properties</div>
+          <div class="el-props-grid">
+            <div class="el-prop-field">
+              <label>X (%)</label>
+              <input type="number" id="prop-x" min="0" max="100" step="1" />
+            </div>
+            <div class="el-prop-field">
+              <label>Y (%)</label>
+              <input type="number" id="prop-y" min="0" max="100" step="1" />
+            </div>
+            <div class="el-prop-field">
+              <label>Width (%)</label>
+              <input type="number" id="prop-w" min="5" max="90" step="1" />
+            </div>
+            <div class="el-prop-field">
+              <label>Height (%)</label>
+              <input type="number" id="prop-h" min="5" max="90" step="1" />
+            </div>
+          </div>
+          <textarea class="el-text-edit" id="prop-text" placeholder="Text content..." style="display:none;"></textarea>
+        </div>
+
+        <!-- Publish checkbox -->
+        <div class="ef-group" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="proj-published" checked />
+          <label for="proj-published" style="font-size:12px;color:var(--text-mid);cursor:pointer;">Publish (visible to everyone)</label>
+        </div>
+      </div>
+
+      <div class="editor-footer">
+        <button class="btn-cancel" id="editor-cancel" type="button">Cancel</button>
+        <div class="editor-footer-actions">
+          <button class="btn-sm danger" id="editor-delete" type="button" style="display:none;font-size:10px;padding:6px 14px;">Delete</button>
+          <button class="btn-save" id="editor-save" type="button">Save project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL — LOGIN ═══ -->
+  <div class="modal-overlay" id="modal-login" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Close">&times;</button>
+      <h2 class="modal-title">Archive Access</h2>
+      <p class="modal-subtitle">Required credentials</p>
+      <form id="form-login" novalidate>
+        <div class="mf-group">
+          <label class="mf-label" for="login-email">Email</label>
+          <input class="mf-input" type="email" id="login-email" autocomplete="email" placeholder="email@example.com" required />
+        </div>
+        <div class="mf-group">
+          <label class="mf-label" for="login-password">Password</label>
+          <div class="pw-wrap">
+            <input class="mf-input" type="password" id="login-password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required />
+            <button type="button" class="pw-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="mf-error" id="login-error"></div>
+        <button class="btn-modal-submit" type="submit">Login</button>
+      </form>
+      <div class="modal-divider"><span>or</span></div>
+      <button class="btn-google" id="btn-google-login" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+      <p class="modal-switch">First time? <a id="switch-to-register">Register</a></p>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL — REGISTER ═══ -->
+  <div class="modal-overlay" id="modal-register" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Close">&times;</button>
+      <h2 class="modal-title">Register</h2>
+      <p class="modal-subtitle">Enter your email to join the archive</p>
+      <form id="form-register" novalidate>
+        <div class="mf-group">
+          <label class="mf-label" for="reg-email">Email</label>
+          <input class="mf-input" type="email" id="reg-email" autocomplete="email" placeholder="email@example.com" required />
+        </div>
+        <div class="mf-group">
+          <label class="mf-label" for="reg-name">Name</label>
+          <input class="mf-input" type="text" id="reg-name" autocomplete="name" placeholder="Your name" required />
+        </div>
+        <div class="mf-error" id="reg-error"></div>
+        <button class="btn-modal-submit" type="submit">Enter the archive</button>
+      </form>
+      <div class="modal-divider"><span>or</span></div>
+      <button class="btn-google" id="btn-google-register" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.54 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.87 7.35 2.56 10.56l7.98-5.97z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.97C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign up with Google
+      </button>
+      <p class="modal-switch">Already have an account? <a id="switch-to-login">Sign in</a></p>
+    </div>
+  </div>
 
   <script type="module">
-    import { waitForAuth, isAdmin, isJournalist } from '../js/middleware/authGuard.js';
+    import { onAuthChange, loginUser, registerUser, logoutUser, loginWithGoogle } from '../js/auth.js';
+    import { toFriendlyError } from '../js/utils/errors.js';
+    import { waitForAuth, isAdmin, isJournalist, canEditNews, getCurrentProfile } from '../js/middleware/authGuard.js';
+    import { getTeamMembers, createProject, updateProject, deleteProject, getProjectsByPerson } from '../js/projects.js';
+    import { uploadImage } from '../js/storageService.js';
 
-    const addBtn = document.getElementById('add-project-btn');
+    /* ═══ STATE ═══ */
+    const TEAM = getTeamMembers();
+    let currentUser = null;
+    let selectedPerson = TEAM[0];
+    let personProjects = [];
+    let currentProjectIdx = 0;
 
-    const profile = await waitForAuth();
-    if (profile && (isAdmin() || isJournalist())) {
-      addBtn.classList.add('visible');
+    /* ═══ EDITOR STATE ═══ */
+    let editingProjectId = null;
+    let editorElements = [];
+    let selectedElIdx = -1;
+    let isDragging = false;
+    let isResizing = false;
+    let dragStart = { x: 0, y: 0 };
+    let elStart = { x: 0, y: 0, w: 0, h: 0 };
+
+    /* ═══ DOM REFS ═══ */
+    const $teamNames = document.getElementById('team-names');
+    const $bookContent = document.getElementById('book-content');
+    const $bookEmpty = document.getElementById('book-empty');
+    const $arrowLeft = document.getElementById('arrow-left');
+    const $arrowRight = document.getElementById('arrow-right');
+    const $pageIndicator = document.getElementById('page-indicator');
+    const $editBar = document.getElementById('edit-bar');
+    const $editorOverlay = document.getElementById('editor-overlay');
+    const $editorPreview = document.getElementById('editor-preview');
+    const $elProps = document.getElementById('el-props');
+
+    /* ═══ INIT TEAM FOOTER ═══ */
+    function renderTeamFooter() {
+      $teamNames.innerHTML = TEAM.map(name =>
+        `<button class="team-name${name === selectedPerson ? ' active' : ''}" data-person="${name}">${name}</button>`
+      ).join('');
+      $teamNames.querySelectorAll('.team-name').forEach(btn => {
+        btn.addEventListener('click', () => selectPerson(btn.dataset.person));
+      });
     }
+
+    /* ═══ SELECT PERSON ═══ */
+    async function selectPerson(name) {
+      selectedPerson = name;
+      currentProjectIdx = 0;
+      renderTeamFooter();
+      await loadPersonProjects();
+    }
+
+    async function loadPersonProjects() {
+      try {
+        personProjects = await getProjectsByPerson(selectedPerson);
+      } catch {
+        personProjects = [];
+      }
+      renderBook();
+    }
+
+    /* ═══ RENDER BOOK ═══ */
+    function renderBook() {
+      $bookContent.innerHTML = '';
+      if (!personProjects.length) {
+        $bookContent.innerHTML = `<div class="book-empty">No projects yet${currentUser && canEditNews() ? ' — click "+ New project" to add one' : ''}</div>`;
+        $arrowLeft.classList.add('hidden');
+        $arrowRight.classList.add('hidden');
+        $pageIndicator.textContent = '';
+        return;
+      }
+
+      const project = personProjects[currentProjectIdx];
+      if (!project) { currentProjectIdx = 0; return renderBook(); }
+
+      const page = document.createElement('div');
+      page.className = 'book-page';
+
+      (project.elements || []).forEach(el => {
+        const div = document.createElement('div');
+        div.className = `book-element ${el.type === 'image' ? 'image-element' : 'text-element'}`;
+        div.style.left = `${el.x}%`;
+        div.style.top = `${el.y}%`;
+        div.style.width = `${el.width}%`;
+        div.style.height = el.type === 'image' ? `${el.height}%` : 'auto';
+        if (el.type === 'image') {
+          div.innerHTML = `<img src="${el.url}" alt="" />`;
+        } else {
+          div.textContent = el.content || '';
+        }
+        page.appendChild(div);
+      });
+
+      $bookContent.appendChild(page);
+
+      // Arrows
+      if (personProjects.length > 1) {
+        $arrowLeft.classList.toggle('hidden', currentProjectIdx === 0);
+        $arrowRight.classList.toggle('hidden', currentProjectIdx === personProjects.length - 1);
+        $pageIndicator.textContent = `${currentProjectIdx + 1} of ${personProjects.length}`;
+      } else {
+        $arrowLeft.classList.add('hidden');
+        $arrowRight.classList.add('hidden');
+        $pageIndicator.textContent = '';
+      }
+    }
+
+    /* ═══ ARROW NAVIGATION ═══ */
+    $arrowLeft.addEventListener('click', () => {
+      if (currentProjectIdx > 0) {
+        currentProjectIdx--;
+        renderBook();
+      }
+    });
+    $arrowRight.addEventListener('click', () => {
+      if (currentProjectIdx < personProjects.length - 1) {
+        currentProjectIdx++;
+        renderBook();
+      }
+    });
+
+    /* ═══ AUTH UI ═══ */
+    const modalLogin = document.getElementById('modal-login');
+    const modalReg = document.getElementById('modal-register');
+
+    function openModal(m) {
+      m.querySelectorAll('.mf-error').forEach(e => { e.textContent = ''; e.classList.remove('visible'); });
+      m.classList.add('active');
+    }
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+    function showFormError(el, msg) { el.textContent = msg; el.classList.add('visible'); }
+
+    document.getElementById('btn-login').addEventListener('click', () => openModal(modalLogin));
+    document.getElementById('btn-register').addEventListener('click', () => openModal(modalReg));
+    document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', closeModals));
+    document.getElementById('switch-to-register')?.addEventListener('click', () => { closeModals(); openModal(modalReg); });
+    document.getElementById('switch-to-login')?.addEventListener('click', () => { closeModals(); openModal(modalLogin); });
+    [modalLogin, modalReg].forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+
+    let loginSubmitting = false;
+    document.getElementById('form-login').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (loginSubmitting) return;
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      if (!email || !password) { showFormError(errEl, 'Email and password are required'); return; }
+      loginSubmitting = true;
+      try { await loginUser(email, password); closeModals(); e.target.reset(); }
+      catch (err) { showFormError(errEl, toFriendlyError(err).message); }
+      finally { loginSubmitting = false; }
+    });
+
+    let regSubmitting = false;
+    document.getElementById('form-register').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (regSubmitting) return;
+      const email = document.getElementById('reg-email')?.value ?? '';
+      const name = document.getElementById('reg-name').value;
+      const errEl = document.getElementById('reg-error');
+      if (!email || !name) { showFormError(errEl, 'Email and name are required'); return; }
+      regSubmitting = true;
+      try { await registerUser(email, name); closeModals(); e.target.reset(); }
+      catch (err) { showFormError(errEl, toFriendlyError(err).message); }
+      finally { regSubmitting = false; }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => logoutUser());
+
+    async function handleGoogleLogin() {
+      try { await loginWithGoogle(); closeModals(); }
+      catch (err) { toast(toFriendlyError(err).message, true); }
+    }
+    document.getElementById('btn-google-login')?.addEventListener('click', handleGoogleLogin);
+    document.getElementById('btn-google-register')?.addEventListener('click', handleGoogleLogin);
+
+    onAuthChange(async (profile) => {
+      currentUser = profile;
+      const chip = document.getElementById('user-chip');
+      const btnL = document.getElementById('btn-login');
+      const btnR = document.getElementById('btn-register');
+      const btnOut = document.getElementById('btn-logout');
+
+      if (profile) {
+        const roleLabel = { admin: 'Admin', journalist: 'Journalist', user: 'Reader' }[profile.role] || profile.role;
+        chip.innerHTML = `${profile.name} <span class="role-chip ${profile.role}">${roleLabel}</span>`;
+        btnL.style.display = 'none';
+        btnR.style.display = 'none';
+        btnOut.style.display = 'inline-block';
+        if (canEditNews()) $editBar.classList.add('visible');
+        else $editBar.classList.remove('visible');
+      } else {
+        chip.innerHTML = '';
+        btnL.style.display = 'inline-block';
+        btnR.style.display = 'inline-block';
+        btnOut.style.display = 'none';
+        $editBar.classList.remove('visible');
+      }
+      await loadPersonProjects();
+    });
+
+    /* ═══ EDITOR: OPEN ═══ */
+    document.getElementById('btn-new-project').addEventListener('click', () => openEditor(null));
+    document.getElementById('editor-close').addEventListener('click', closeEditor);
+    document.getElementById('editor-cancel').addEventListener('click', closeEditor);
+    $editorOverlay.addEventListener('click', e => { if (e.target === $editorOverlay) closeEditor(); });
+
+    function openEditor(project) {
+      editingProjectId = project?.id || null;
+      editorElements = project ? JSON.parse(JSON.stringify(project.elements || [])) : [];
+      selectedElIdx = -1;
+
+      // Populate person selector
+      const personSelect = document.getElementById('proj-person');
+      personSelect.innerHTML = TEAM.map(name =>
+        `<option value="${name}"${name === selectedPerson ? ' selected' : ''}>${name}</option>`
+      ).join('');
+
+      document.getElementById('editor-heading').textContent = editingProjectId ? 'Edit Project' : 'New Project';
+      document.getElementById('editor-meta').textContent = editingProjectId ? `Editing "${project?.title}"` : '';
+      document.getElementById('proj-title').value = project?.title || '';
+      document.getElementById('proj-published').checked = project?.published !== false;
+      document.getElementById('editor-delete').style.display = editingProjectId ? 'inline-block' : 'none';
+
+      renderEditorPreview();
+      hideElProps();
+      $editorOverlay.classList.add('active');
+    }
+
+    function closeEditor() {
+      $editorOverlay.classList.remove('active');
+      editingProjectId = null;
+      editorElements = [];
+      selectedElIdx = -1;
+    }
+
+    /* ═══ EDITOR: RENDER PREVIEW ═══ */
+    function renderEditorPreview() {
+      // Remove old elements (keep the bg image)
+      $editorPreview.querySelectorAll('.editor-element').forEach(e => e.remove());
+
+      editorElements.forEach((el, idx) => {
+        const div = document.createElement('div');
+        div.className = `editor-element ${el.type === 'image' ? 'image-el' : 'text-el'}${idx === selectedElIdx ? ' selected' : ''}`;
+        div.style.left = `${el.x}%`;
+        div.style.top = `${el.y}%`;
+        div.style.width = `${el.width}%`;
+        if (el.type === 'image') {
+          div.style.height = `${el.height}%`;
+          div.innerHTML = `<img src="${el.url}" alt="" /><button class="el-remove" data-idx="${idx}">&times;</button><div class="el-resize" data-idx="${idx}"></div>`;
+        } else {
+          div.innerHTML = `<span>${el.content || 'Click to edit'}</span><button class="el-remove" data-idx="${idx}">&times;</button><div class="el-resize" data-idx="${idx}"></div>`;
+        }
+
+        // Click to select
+        div.addEventListener('mousedown', e => {
+          if (e.target.classList.contains('el-remove') || e.target.classList.contains('el-resize')) return;
+          e.preventDefault();
+          selectElement(idx);
+
+          // Start drag
+          isDragging = true;
+          const rect = $editorPreview.getBoundingClientRect();
+          dragStart = { x: e.clientX, y: e.clientY };
+          elStart = { x: el.x, y: el.y, w: el.width, h: el.height || 0 };
+
+          const onMove = ev => {
+            if (!isDragging) return;
+            const dx = ((ev.clientX - dragStart.x) / rect.width) * 100;
+            const dy = ((ev.clientY - dragStart.y) / rect.height) * 100;
+            el.x = Math.max(0, Math.min(100 - el.width, elStart.x + dx));
+            el.y = Math.max(0, Math.min(90, elStart.y + dy));
+            div.style.left = `${el.x}%`;
+            div.style.top = `${el.y}%`;
+            updatePropsPanel();
+          };
+          const onUp = () => { isDragging = false; document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        });
+
+        // Resize handle
+        const resizeHandle = div.querySelector('.el-resize');
+        if (resizeHandle) {
+          resizeHandle.addEventListener('mousedown', e => {
+            e.stopPropagation();
+            isResizing = true;
+            const rect = $editorPreview.getBoundingClientRect();
+            dragStart = { x: e.clientX, y: e.clientY };
+            elStart = { x: el.x, y: el.y, w: el.width, h: el.height || 20 };
+
+            const onMove = ev => {
+              if (!isResizing) return;
+              const dw = ((ev.clientX - dragStart.x) / rect.width) * 100;
+              const dh = ((ev.clientY - dragStart.y) / rect.height) * 100;
+              el.width = Math.max(10, Math.min(90, elStart.w + dw));
+              if (el.type === 'image') {
+                el.height = Math.max(10, Math.min(80, elStart.h + dh));
+                div.style.height = `${el.height}%`;
+              }
+              div.style.width = `${el.width}%`;
+              updatePropsPanel();
+            };
+            const onUp = () => { isResizing = false; document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+          });
+        }
+
+        // Remove button
+        const removeBtn = div.querySelector('.el-remove');
+        if (removeBtn) {
+          removeBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            editorElements.splice(idx, 1);
+            selectedElIdx = -1;
+            hideElProps();
+            renderEditorPreview();
+          });
+        }
+
+        $editorPreview.appendChild(div);
+      });
+    }
+
+    /* ═══ EDITOR: SELECT ELEMENT ═══ */
+    function selectElement(idx) {
+      selectedElIdx = idx;
+      renderEditorPreview();
+      showElProps(idx);
+    }
+
+    function showElProps(idx) {
+      const el = editorElements[idx];
+      if (!el) { hideElProps(); return; }
+      $elProps.classList.add('visible');
+      document.getElementById('prop-x').value = Math.round(el.x);
+      document.getElementById('prop-y').value = Math.round(el.y);
+      document.getElementById('prop-w').value = Math.round(el.width);
+      document.getElementById('prop-h').value = Math.round(el.height || 20);
+
+      const textArea = document.getElementById('prop-text');
+      if (el.type === 'text') {
+        textArea.style.display = 'block';
+        textArea.value = el.content || '';
+      } else {
+        textArea.style.display = 'none';
+      }
+    }
+
+    function hideElProps() {
+      $elProps.classList.remove('visible');
+    }
+
+    function updatePropsPanel() {
+      if (selectedElIdx < 0) return;
+      const el = editorElements[selectedElIdx];
+      document.getElementById('prop-x').value = Math.round(el.x);
+      document.getElementById('prop-y').value = Math.round(el.y);
+      document.getElementById('prop-w').value = Math.round(el.width);
+      document.getElementById('prop-h').value = Math.round(el.height || 20);
+    }
+
+    // Props panel input handlers
+    ['prop-x', 'prop-y', 'prop-w', 'prop-h'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        if (selectedElIdx < 0) return;
+        const el = editorElements[selectedElIdx];
+        const val = parseFloat(e.target.value) || 0;
+        if (id === 'prop-x') el.x = val;
+        if (id === 'prop-y') el.y = val;
+        if (id === 'prop-w') el.width = val;
+        if (id === 'prop-h') el.height = val;
+        renderEditorPreview();
+      });
+    });
+
+    document.getElementById('prop-text').addEventListener('input', e => {
+      if (selectedElIdx < 0) return;
+      editorElements[selectedElIdx].content = e.target.value;
+      renderEditorPreview();
+    });
+
+    /* ═══ EDITOR: ADD ELEMENTS ═══ */
+    document.getElementById('btn-add-text').addEventListener('click', () => {
+      editorElements.push({
+        type: 'text',
+        content: 'New text',
+        x: 10 + Math.random() * 20,
+        y: 10 + Math.random() * 20,
+        width: 40,
+        height: 0,
+      });
+      selectElement(editorElements.length - 1);
+    });
+
+    document.getElementById('btn-add-image').addEventListener('click', () => {
+      document.getElementById('editor-img-input').click();
+    });
+
+    document.getElementById('editor-img-input').addEventListener('change', async function () {
+      const file = this.files[0];
+      if (!file) return;
+      this.value = '';
+      try {
+        toast('Uploading image...');
+        const url = await uploadImage(file);
+        editorElements.push({
+          type: 'image',
+          url,
+          x: 10 + Math.random() * 20,
+          y: 10 + Math.random() * 20,
+          width: 30,
+          height: 25,
+        });
+        selectElement(editorElements.length - 1);
+        toast('Image uploaded');
+      } catch (err) {
+        console.error('Image upload failed:', err);
+        toast('Upload failed: ' + (err.message || 'Unknown error'), true);
+      }
+    });
+
+    /* ═══ EDITOR: SAVE ═══ */
+    document.getElementById('editor-save').addEventListener('click', async () => {
+      const title = document.getElementById('proj-title').value.trim();
+      const person = document.getElementById('proj-person').value;
+      if (!title) { toast('Please enter a project title', true); return; }
+      const published = document.getElementById('proj-published').checked;
+      const btn = document.getElementById('editor-save');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        if (editingProjectId) {
+          await updateProject(person, editingProjectId, { title, elements: editorElements, published });
+          toast('Project updated');
+        } else {
+          await createProject({ personName: person, title, elements: editorElements, published });
+          toast('Project created');
+        }
+        selectedPerson = person;
+        closeEditor();
+        renderTeamFooter();
+        await loadPersonProjects();
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save project';
+      }
+    });
+
+    /* ═══ EDITOR: DELETE ═══ */
+    document.getElementById('editor-delete').addEventListener('click', async () => {
+      if (!editingProjectId) return;
+      if (!confirm('Delete this project? This cannot be undone.')) return;
+      const person = document.getElementById('proj-person').value;
+      try {
+        await deleteProject(person, editingProjectId);
+        toast('Project deleted');
+        selectedPerson = person;
+        closeEditor();
+        renderTeamFooter();
+        await loadPersonProjects();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    /* ═══ EDIT PROJECT FROM BOOK ═══ */
+    $bookContent.addEventListener('dblclick', () => {
+      if (!currentUser || !canEditNews()) return;
+      if (!personProjects.length) return;
+      openEditor(personProjects[currentProjectIdx]);
+    });
+
+    /* ═══ TOAST ═══ */
+    function toast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast${isErr ? ' err' : ''} show`;
+      setTimeout(() => { t.className = 'toast'; }, 2800);
+    }
+
+    /* ═══ INIT ═══ */
+    renderTeamFooter();
+    await waitForAuth();
   </script>
+
+  <script>
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('.pw-toggle');
+      if (!btn) return;
+      var input = btn.parentElement.querySelector('input');
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  </script>
+
 </body>
 </html>

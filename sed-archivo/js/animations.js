@@ -1,6 +1,6 @@
 ﻿/**
  * animations.js
- * MÃ³dulo de animaciones para la carpeta interactiva.
+ * Modulo de animaciones para la carpeta interactiva.
  * Handles: opening, closing, and revealing assets.
  */
 
@@ -11,19 +11,15 @@ export const Animations = (() => {
    * @param {HTMLElement} container - #folder-container
    * @param {HTMLImageElement} folderImg - #folder
    * @param {string} openSrc - Path to CarpetaAbierta.png
-   * @returns {Promise} - Resuelve al terminar la animaciÃ³n
+   * @returns {Promise} - Resuelve al terminar la animacion
    */
   function openFolder(container, folderImg, openSrc) {
     return new Promise((resolve) => {
-      // Fase 1: levantar y escalar
       container.style.transition = `transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)`;
       container.style.transform = `translateY(-12px) scale(1.04) rotateX(-6deg)`;
 
       setTimeout(() => {
-        // Cambiar imagen al punto medio de la animaciÃ³n
         folderImg.src = openSrc;
-
-        // Fase 2: asentar
         container.style.transform = `translateY(0) scale(1) rotateX(0deg)`;
 
         setTimeout(() => {
@@ -61,13 +57,12 @@ export const Animations = (() => {
   }
 
   /**
-   * Muestra los assets con animaciÃ³n de entrada escalonada.
+   * Muestra los assets con animacion de entrada escalonada.
    * @param {HTMLElement} assetsContainer - #assets-container
    */
   function showAssets(assetsContainer) {
     assetsContainer.classList.add('visible');
 
-    // Limpiar la animaciÃ³n al terminar para que :hover pueda sobrescribir transform
     const assets = assetsContainer.querySelectorAll('.asset-item');
     assets.forEach(el => {
       const handler = () => {
@@ -86,7 +81,6 @@ export const Animations = (() => {
   function hideAssets(assetsContainer) {
     return new Promise((resolve) => {
       assetsContainer.classList.remove('visible');
-      // Limpiar inline animation para que pueda reproducirse al reabrir
       const assets = assetsContainer.querySelectorAll('.asset-item');
       assets.forEach(el => {
         el.style.animation = '';
@@ -96,21 +90,7 @@ export const Animations = (() => {
   }
 
   /**
-   * Anima un asset individual al hacer click (pequeÃ±o pulso).
-   * @param {HTMLElement} assetEl
-   */
-  function pulseAsset(assetEl) {
-    const baseTransform = window.getComputedStyle(assetEl).transform;
-    assetEl.style.transition = 'transform 0.15s ease';
-    assetEl.style.transform = `${assetEl.dataset.baseTransform || ''} scale(0.9)`;
-    setTimeout(() => {
-      assetEl.style.transform = '';
-      assetEl.style.transition = '';
-    }, 150);
-  }
-
-  /**
-   * AnimaciÃ³n de pÃ¡gina inicial: fade-in suave.
+   * Animacion de pagina inicial: fade-in suave.
    */
   function initEntrance() {
     document.body.style.opacity = '0';
@@ -122,5 +102,5 @@ export const Animations = (() => {
     });
   }
 
-  return { openFolder, closeFolder, showAssets, hideAssets, pulseAsset, initEntrance };
+  return { openFolder, closeFolder, showAssets, hideAssets, initEntrance };
 })();

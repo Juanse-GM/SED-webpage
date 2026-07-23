@@ -114,6 +114,11 @@ body {
   border-bottom-color: var(--ink);
 }
 
+.pw-wrap { position: relative; }
+.pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; opacity: 0.4; transition: opacity 0.2s; }
+.pw-toggle:hover { opacity: 0.8; }
+.pw-toggle svg { width: 16px; height: 16px; display: block; }
+
 .form-error {
   font-family: 'Courier Prime', monospace;
   font-size: 10px;

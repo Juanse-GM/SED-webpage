@@ -1,20 +1,14 @@
-import { onAuthChange, getCurrentFirebaseUser } from '../services/authService.js';
-import { getUserProfile } from '../services/userService.js';
+import { onAuthChange } from '../services/authService.js';
 
 let _currentProfile = null;
 let _resolveQueue = [];
 let _authResolved = false;
 
 onAuthChange(async (profile) => {
-  console.log('[authGuard] onAuthChange fired with profile:', profile?.role || null);
   _currentProfile = profile;
 
   if (!_authResolved) {
-    if (profile === null) {
-      console.log('[authGuard] Waiting for real profile (null ignored)');
-      return;
-    }
-    console.log('[authGuard] Auth resolved, role:', profile.role);
+    if (profile === null) return;
     _authResolved = true;
     _resolveQueue.forEach(r => r(profile));
     _resolveQueue = [];

@@ -45,7 +45,6 @@ export function onAuthChange(fn) {
         try {
           const { getUserProfile } = await import('./userService.js');
           const rtdbData = await getUserProfile(firebaseUser.uid);
-          console.log('[onAuthChange] rtdbData:', rtdbData);
           notify(buildProfile(firebaseUser, rtdbData));
         } catch (err) {
           console.warn('[onAuthChange] Failed to fetch RTDB profile:', err);
@@ -98,7 +97,6 @@ export async function loginWithEmail(email, password) {
   try {
     const { getUserProfile } = await import('./userService.js');
     const rtdbData = await getUserProfile(firebaseUser.uid);
-    console.log('[loginWithEmail] rtdbData:', rtdbData);
     return buildProfile(firebaseUser, rtdbData);
   } catch (err) {
     console.warn('[loginWithEmail] Failed to fetch RTDB profile:', err);

@@ -7,7 +7,7 @@ const data = JSON.stringify(rules);
 
 const req = https.request({
   hostname: 'social-ecological-design-m-default-rtdb.firebaseio.com',
-  path: '/.rules.json?access_token=' + process.env.FIREBASE_TOKEN || '',
+  path: '/.rules.json?access_token=' + (process.env.FIREBASE_TOKEN || ''),
   method: 'PUT',
   headers: {
     'Content-Type': 'application/json',

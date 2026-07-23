@@ -12,7 +12,7 @@ export function watchComments(articleId, callback) {
     snap.forEach(child => {
       list.push({ id: child.key, ...child.val() });
     });
-    list.sort((a, b) => a.createdAt?.localeCompare(b.createdAt));
+    list.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
     callback(list);
   });
   _currentUnsub = unsub;
@@ -61,5 +61,5 @@ export async function getComments(articleId) {
   return Object.entries(data)
     .filter(([, c]) => c.articleId === articleId)
     .map(([id, c]) => ({ id, ...c }))
-    .sort((a, b) => a.createdAt?.localeCompare(b.createdAt));
+    .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
 }

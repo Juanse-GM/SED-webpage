@@ -1,11 +1,10 @@
 ﻿/**
  * interactions.js
- * MÃ³dulo de interacciones: clicks, navegaciÃ³n, tooltips de assets.
+ * Modulo de interacciones: clicks, navegacion, tooltips de assets.
  */
 
 export const Interactions = (() => {
 
-  // Mapa de assets â†’ rutas de navegaciÃ³n
   const ASSET_ROUTES = {
     'newspaper': './news/index.html',
     'projects':  './projects/index.html',
@@ -29,31 +28,20 @@ export const Interactions = (() => {
         e.stopPropagation();
         if (!route) return;
 
-        // Pulso visual
         el.style.transform = (el.dataset.baseTransform || '') + ' scale(0.9)';
         setTimeout(() => {
           el.style.transform = '';
           if (onNavigate) {
             onNavigate(route, el.dataset.label || key);
           } else {
-            showNavFeedback(el.dataset.label || key, route);
+            window.location.href = route;
           }
         }, 140);
       });
 
-      // Guardar transform base para rotaciones
       el.dataset.baseTransform = window.getComputedStyle(el).transform === 'none'
         ? '' : window.getComputedStyle(el).transform;
     });
-  }
-
-  /**
-   * Feedback visual de navegaciÃ³n.
-   * Navega a la ruta real con window.location.href.
-   */
-  function showNavFeedback(label, route) {
-    // NavegaciÃ³n real a la pÃ¡gina
-    window.location.href = route;
   }
 
   /**
@@ -66,7 +54,6 @@ export const Interactions = (() => {
       onToggle();
     });
 
-    // Accessibility: keyboard
     container.setAttribute('tabindex', '0');
     container.setAttribute('role', 'button');
     container.setAttribute('aria-label', 'Open archive');
@@ -79,7 +66,7 @@ export const Interactions = (() => {
   }
 
   /**
-   * Actualiza aria-label de la carpeta segÃºn estado.
+   * Actualiza aria-label de la carpeta segun estado.
    * @param {HTMLElement} container
    * @param {boolean} isOpen
    */
@@ -87,5 +74,5 @@ export const Interactions = (() => {
     container.setAttribute('aria-label', isOpen ? 'Close archive' : 'Open archive');
   }
 
-  return { bindAssets, bindFolderToggle, updateFolderAria, showNavFeedback };
+  return { bindAssets, bindFolderToggle, updateFolderAria };
 })();
