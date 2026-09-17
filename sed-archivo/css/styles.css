@@ -836,12 +836,12 @@ body {
     --folder-height: 466.4px;
   }
  
-  .asset--newspaper { width: 121px; height: 159.5px; }
-  .asset--projects  { width: 210px; height: 210px; }
-  .asset--polaroid  { width: 115.5px; height: 129.8px; }
-  .asset--mapa      { width: 143px; height: 116.6px; }
-  .asset--sobre     { width: 118.8px; height: 88px;  }
-  .asset--tarjeta   { width: 103.4px;  height: 68.2px;  }
+  .asset--newspaper { width: 294.5px; height: 233.1px; }
+  .asset--projects  { width: 164px;   height: 164px;   }
+  .asset--polaroid  { width: 92px;    height: 104.3px; }
+  .asset--mapa      { width: 408px;   height: 332.8px; }
+  .asset--sobre     { width: 95px;    height: 70.5px;  }
+  .asset--tarjeta   { width: 82.8px;  height: 55.2px;  }
 }
  
 @media (max-width: 620px) {
@@ -850,16 +850,79 @@ body {
     --folder-height: 272.8px;
   }
  
-  .asset--newspaper { width: 70.4px; height: 92.4px; }
-  .asset--projects  { width: 121px; height: 121px; }
-  .asset--polaroid  { width: 66px; height: 74.8px; }
-  .asset--mapa      { width: 83.6px; height: 68.2px; }
-  .asset--sobre     { width: 68.2px; height: 50.6px; }
-  .asset--tarjeta   { width: 59.4px; height: 39.6px; }
+  .asset--newspaper { width: 172.6px; height: 136.7px; }
+  .asset--projects  { width: 96.1px;  height: 96.1px;  }
+  .asset--polaroid  { width: 53.9px;  height: 61.1px;  }
+  .asset--mapa      { width: 239.2px; height: 195.1px; }
+  .asset--sobre     { width: 55.7px;  height: 41.4px;  }
+  .asset--tarjeta   { width: 48.5px;  height: 32.4px;  }
  
   .auth-area { top: 14px; right: 20px; }
   .modal-box { padding: 30px 24px; }
   .editor-box { padding: 24px 20px; }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --folder-width: 340px;
+    --folder-height: 248px;
+  }
+
+  .asset--newspaper { width: 156.9px; height: 124.2px; }
+  .asset--projects  { width: 87.4px;  height: 87.4px;  }
+  .asset--polaroid  { width: 49px;    height: 55.6px;  }
+  .asset--mapa      { width: 217.4px; height: 177.4px; }
+  .asset--sobre     { width: 50.7px;  height: 37.6px;  }
+  .asset--tarjeta   { width: 44.1px;  height: 29.4px;  }
+
+  .auth-area { top: 12px; right: 14px; }
+
+  /* Tap targets: enlarge hit area without changing visuals */
+  .asset-item::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .asset--sobre::before { display: none; }
+}
+
+@media (max-width: 340px) {
+  :root {
+    --folder-width: 300px;
+    --folder-height: 218.8px;
+  }
+
+  .asset--newspaper { width: 138.5px; height: 109.6px; }
+  .asset--projects  { width: 77.1px;  height: 77.1px;  }
+  .asset--polaroid  { width: 43.3px;  height: 49px;    }
+  .asset--mapa      { width: 191.8px; height: 156.5px; }
+  .asset--sobre     { width: 44.7px;  height: 33.2px;  }
+  .asset--tarjeta   { width: 38.9px;  height: 26px;    }
+
+  .auth-area { top: 10px; right: 10px; gap: 6px; }
+  .btn-auth  { font-size: 10.5px; padding: 5px 10px; }
+}
+
+/* Tooltip labels hidden on small screens & touch */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .asset-item::after { opacity: 0; }
+}
+
+/* === INSTRUCTION: responsive scaling for the closed-folder view === */
+@media (max-width: 860px) {
+  .instruction { font-size: 11px;   letter-spacing: 0.18em; margin-top: 28px; }
+}
+@media (max-width: 620px) {
+  .instruction { font-size: 10.5px; letter-spacing: 0.16em; margin-top: 24px; }
+}
+@media (max-width: 420px) {
+  .instruction { font-size: 10px;  letter-spacing: 0.14em; margin-top: 20px; }
+}
+@media (max-width: 340px) {
+  .instruction { font-size: 9.5px; letter-spacing: 0.12em; margin-top: 16px; }
+}
+@media (max-height: 480px) {
+  .instruction { margin-top: 12px; font-size: 9.5px; letter-spacing: 0.12em; }
 }
 
 /* === LEFT DECORATION === */
@@ -889,7 +952,37 @@ body {
 
 @media (max-width: 768px) {
   .left-deco { display: none; }
-  .right-cta { display: none; }
+  body .right-cta {
+    display: flex;
+    flex-direction: column;
+    left: 50%;
+    right: auto;
+    top: 24%;
+    bottom: 25%;
+    transform: translateX(-50%);
+    align-items: center;
+    pointer-events: none;
+    z-index: 1;
+  }
+  body .right-cta__title {
+    font-size: 30px;
+    letter-spacing: 0.22em;
+    line-height: 1.1;
+  }
+  body .right-cta__line { width: 64px; margin: 12px 0; }
+  body .right-cta__arrow { display: none; }
+  body .right-cta__arrow-up {
+    display: block;
+    width: 88px;
+    height: 60px;
+    margin-top: auto;
+    margin-bottom: 0px;
+  }
+  body .right-cta__explore {
+    font-size: 24px;
+    transform: rotate(-3deg) translateX(-20px);
+    margin-left: 0;
+  }
 }
 
 /* === RIGHT CTA === */
@@ -927,6 +1020,10 @@ body {
   width: 100px;
   height: 50px;
   margin-bottom: 8px;
+}
+
+.right-cta__arrow-up {
+  display: none;
 }
 
 .right-cta__explore {
